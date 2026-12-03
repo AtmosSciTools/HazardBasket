@@ -8,6 +8,9 @@ description paper*).
 
 ## Install and quick use
 
+The user manual is `docs/manual.md`; `python examples/quickstart.py` runs the whole workflow on synthetic data in
+about 10 s, without downloads.
+
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -e ".[test,paper]"
 .venv/bin/python -m ipykernel install --user --name hazardbasket   # kernel of the notebooks
