@@ -31,7 +31,7 @@ odds ratios, surprise), `evaluate` (recall@k, AUC, year-block resampling); data 
 ```
 hazardbasket/ (this repository)
   hazardbasket/      the package (v1.0.0)
-  tests/             pytest
+  tests/             unit tests of the package (pytest, no data needed)
   paper/             the notebooks that reproduce the paper (paper/README.md: order, run times, what makes what)
     results/         their results          figures/   the figures of the paper (Fig01.png ... FigC09.png)
   data/              inputs (not distributed): ERA5-Land (python -m hazardbasket.io_era5land), JMA station tables

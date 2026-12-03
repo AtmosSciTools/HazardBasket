@@ -37,12 +37,9 @@ cut the toy data (24 MB, written to `examples/data/`), from the repository root:
 python examples/make_toy_data.py
 ```
 
-Then open the notebooks with the kernel *hazardbasket* (working directory `examples/`), or run them all and verify
-them:
-
-```bash
-python -m pytest tests/test_toy.py -q
-```
+Then open the notebooks with the kernel *hazardbasket* (working directory `examples/`). Each notebook stops if a
+package value differs from the value worked out by hand. The automatic tests of the package are in `tests/`; they need
+no data.
 
 `walkthrough_examples.py` collects the hand-sized examples as one script (`python examples/walkthrough_examples.py`).
 
