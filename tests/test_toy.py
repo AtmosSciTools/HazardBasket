@@ -21,7 +21,10 @@ NOTEBOOKS = ["01_hazards", "02_baskets", "03_cooccurrence", "04_anticipation", "
              "06_evaluation", "07_data_readers"]
 # needs the internet, or an internal helper exercised through its caller
 INDIRECT = {"io_jma.fetch_station", "io_jma.list_kansho", "io_jma._safe_month", "io_jma.fetch_station_cached",
-            "io_jma.fetch_kansho", "anticipation.NextDayModel._F", "hazards.Thresholds.lower"}
+            "io_jma.fetch_kansho", "anticipation.NextDayModel._F", "hazards.Thresholds.lower",
+            # internal name helper, legacy compatibility switch, and the climatology/persistence rankings that the
+            # paper notebooks pass to onset_recall_curves (checked in paper/3_tsukuba.ipynb, block 05_01)
+            "hazards._names", "hazards.use_legacy_names", "evaluate.onset_baselines"}
 
 
 @pytest.mark.parametrize("name", NOTEBOOKS)

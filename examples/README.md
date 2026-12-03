@@ -1,4 +1,4 @@
-# HazardBasket toy notebooks
+# HazardBasket examples: one notebook per workflow step
 
 Short notebooks, one per workflow step, on data small enough to run in about a minute in total. Each notebook is
 self-contained: the first cell imports the package, sets the folders and defines one small function,
@@ -6,7 +6,7 @@ self-contained: the first cell imports the package, sets the folders and defines
 
 Each notebook has two halves:
 
-* **On real data**: one section per algorithm (numbers as in the explainer, Part 4), run on Tsukuba (JMA station,
+* **On real data**: one section per algorithm, run on Tsukuba (JMA station,
   2011–2020; train 2011–2017, test 2018–2020) or on the Kanto part of the ERA5-Land grid (393 cells, 2011–2020).
   Each section starts with a table of **Input / Process / Output / Files**. The code prints the input and the output
   and writes both to `output/` as CSV files, which you can open in a spreadsheet. It ends with one value recomputed
@@ -29,24 +29,26 @@ All 227 comparisons agree. Figures go to `figures/`.
 
 ## Run
 
-Cut the toy data once (24 MB, written to `01_toy/data/`):
+The examples use ten years (2011–2020) cut from the inputs of the paper: the JMA daily table of Tateno (Tsukuba)
+and the ERA5-Land fields over Japan. Download these once as described in the top-level README (section *Data*), then
+cut the toy data (24 MB, written to `examples/data/`), from the repository root:
 
 ```bash
-.venv/bin/python paper_gmd/01_toy/make_toy_data.py
+python examples/make_toy_data.py
 ```
 
-Then open the notebooks with the kernel *HazardBasket (.venv)* (working directory `paper_gmd/01_toy/`), or run them all
-and verify them:
+Then open the notebooks with the kernel *hazardbasket* (working directory `examples/`), or run them all and verify
+them:
 
 ```bash
-cd paper_gmd && ../.venv/bin/python -m pytest tests/test_toy.py -q
+python -m pytest tests/test_toy.py -q
 ```
 
-`walkthrough_examples.py` is the script version of the examples in CODE_WALKTHROUGH.
+`walkthrough_examples.py` collects the hand-sized examples as one script (`python examples/walkthrough_examples.py`).
 
 ## Where the time goes
 
 The slowest single step on the toy data is building the gridded hazards for Kanto, a few seconds: 365 thresholds in
 each of 393 cells. A year-shuffle null test at a station takes about 0.03 s with 100 surrogates and 0.3 s with 1000.
-The null model becomes the bottleneck only in simulation studies that repeat it hundreds of times
-(`../03_verification_performance`, about 23 min).
+The null model becomes the bottleneck only in simulation studies that repeat it hundreds of times, such as the
+synthetic verification of the paper (`paper/4_synthetic.ipynb`, about 23 min).

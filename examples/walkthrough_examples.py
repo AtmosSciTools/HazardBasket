@@ -1,7 +1,7 @@
-"""Hand-checkable toy examples for the core of HazardBasket (companion to CODE_WALKTHROUGH.docx).
+"""Hand-checkable toy examples for the core of HazardBasket.
 
 Every example uses data small enough to compute by hand; the expected value is written next to the package result
-and asserted. Run from the project root:   .venv/bin/python paper_gmd/walkthrough_examples.py
+and asserted. Run from the repository root:   python examples/walkthrough_examples.py
 """
 import numpy as np
 import pandas as pd

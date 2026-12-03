@@ -1,5 +1,5 @@
 """Figure 1 as one editable PowerPoint slide, with the same design as fig01_framework.py (matplotlib).
-Run from paper_gmd/manuscript/fig01/:  ../../../.venv/bin/python fig01_framework_pptx.py
+Run from paper/fig01/:  python fig01_framework_pptx.py
 Writes output/fig01_framework.pptx (7.2 x 4.3 in; the bottom 3 units of the 0-46 frame are cut).
 
 Every element is a native shape or text box, grouped by panel so it can be moved as a block. The hazard strip is real

@@ -1,5 +1,5 @@
 """Figure 1 of the HazardBasket paper: the idea (hazards are items, days are baskets) and the three questions, each
-with the reference a result is compared with. Run from paper_gmd/manuscript/fig01/:  ../../../.venv/bin/python fig01_framework.py
+with the reference a result is compared with. Run from paper/fig01/:  python fig01_framework.py
 Writes output/fig01_framework.png (300 dpi) and .pdf.
 
 The hazard strip is real (Tsukuba ERA5-Land cell, 20 days from 27 June 1998, ../results/tsukuba/01_X.csv)

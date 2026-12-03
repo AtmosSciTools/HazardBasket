@@ -24,7 +24,7 @@ L = hb.lift_matrix(B[hb.ORDER].values)                       # lift of every pai
 Modules, in the order of the workflow: `prepare` (read station tables and grids), `hazards` (calendar-day percentile
 thresholds, 0/1 hazards for stations and grids), `baskets` (fixed windows, declustered events), `cooccurrence` (lift,
 lagged lift, year-shuffle null, permutation p-values, Benjamini–Hochberg), `anticipation` (rankings, next-day model,
-odds ratios, surprise), `evaluate` (recall@k, AUC, year-block bootstrap); data readers `io_era5land`, `io_jma`.
+odds ratios, surprise), `evaluate` (recall@k, AUC, year-block resampling); data readers `io_era5land`, `io_jma`.
 
 ## Layout
 
@@ -40,9 +40,20 @@ hazardbasket/ (this repository)
 
 ## Data
 
-ERA5-Land (Copernicus Climate Change Service, https://doi.org/10.24381/cds.e2161bac) is downloaded with
-`python -m hazardbasket.io_era5land`; the daily data of the JMA station Tateno (47646) are from
-https://www.data.jma.go.jp/stats/etrn/ (JMA terms of use, with attribution). Neither is redistributed.
+Neither input is redistributed; both are downloaded into `data/` (from the repository root):
+
+```bash
+# ERA5-Land over Japan, 1981-2020 (Copernicus Climate Change Service, https://doi.org/10.24381/cds.e2161bac);
+# needs a CDS account and ~/.cdsapirc
+python -m hazardbasket.io_era5land 1981 2020 pr ssrd      # -> data/era5land/era5land_japan_{pr,ssrd}_1981-2020.nc
+python -m hazardbasket.io_era5land t3h 1981 2020          # -> tmax3h, tmin3h, tmean3h, d2m3h
+# JMA daily table of Tateno (Tsukuba, 47646), https://www.data.jma.go.jp/stats/etrn/ (JMA terms of use, with attribution)
+mkdir -p data/jma_kansho
+python -m hazardbasket.io_jma 40:47646 1981 2020 --out data/jma_kansho/47646.csv
+```
+
+The notebooks of `paper/` read these files; `examples/make_toy_data.py` cuts the small data sets of the examples
+from them.
 
 ## Licence
 
