@@ -8,7 +8,7 @@ description paper*).
 
 ## Install and quick use
 
-The user manual is `docs/manual.md`; `python examples/quickstart.py` runs the whole workflow on synthetic data in
+The user manual is `MANUAL.md`; `python examples/quickstart.py` runs the whole workflow on synthetic data in
 about 10 s, without downloads.
 
 ```bash
