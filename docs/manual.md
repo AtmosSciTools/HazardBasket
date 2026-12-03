@@ -200,7 +200,7 @@ baskets of year-shuffled hazards before calling a basket unusual (Sect. 3.2 of t
 | Percentile of the hazards | `Thresholds(upper=…)`, `build_grid_items(upper=…)` | 90 (lower tail 10) | rarer hazards: fewer events, wider intervals |
 | Heavy rain | `Thresholds(rain=…)` | 95th percentile of wet days (≥ 1 mm) | |
 | Calendar window | `Thresholds(window=…)` | ±15 days | |
-| Base years of the thresholds | `Thresholds(base=…)`, `base_years=` | 1981–2010 (package default 1991–2020) | set it to the training years |
+| Base years of the thresholds | `Thresholds(base=…)`, `base_years=` | 1981–2010 (the default) | set it to the training years, so that the test years do not enter the thresholds |
 | Basket | `fixed_windows(width)`, `declustered_events(gap)` | 1 day; 5 days | sets the timescale of a coupling |
 | Surrogates of the reference | `nperm` | 500 | smallest p is 1/(nperm + 1) |
 | History of the next-day model | `NextDayModel(lags=…)` | 3 days | |

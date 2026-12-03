@@ -28,7 +28,7 @@ class Thresholds:
     upper: float = 90.0
     rain: float = 95.0
     gust: float = 95.0
-    base: tuple[int, int] = (1991, 2020)
+    base: tuple[int, int] = (1981, 2010)
     window: int = 15            # +- days for calendar-day percentiles
     dry_days: int = 30          # accumulation for DRY30
 
@@ -162,7 +162,7 @@ def rolling_sum(x: np.ndarray, n: int, max_missing: float = .2) -> np.ndarray:
     return _rolling_sum(x, n, max_missing)
 
 
-def build_grid_items(t: pd.DatetimeIndex, arrs: dict, base_years=(1991, 2020), upper=90.0,
+def build_grid_items(t: pd.DatetimeIndex, arrs: dict, base_years=(1981, 2010), upper=90.0,
                      rain_q=95.0, base_mask: np.ndarray | None = None) -> np.ndarray:
     """Return a bool array (time, cell, hazard) with hazards in `available_items(arrs)` order.
     Required keys: precip, tmax, tmin. Optional: rh (daily-mean RH), rhmin (minimum RH),
