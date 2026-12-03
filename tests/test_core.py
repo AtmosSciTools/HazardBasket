@@ -1,0 +1,130 @@
+import numpy as np
+import pandas as pd
+
+from hazardbasket import (BasketRecommender, bh_fdr, declustered_events, fixed_windows, lagged,
+                         lift_matrix)
+import hazardbasket as hb
+from hazardbasket.cooccurrence import year_shuffle
+
+
+def test_lift_independent_is_one():
+    rng = np.random.default_rng(0)
+    X = (rng.random((200000, 2)) < [.1, .2]).astype(float)
+    L = lift_matrix(X)
+    assert abs(L[0, 1] - 1) < 0.05
+
+
+def test_lift_identical_items():
+    X = np.array([[1, 1], [0, 0], [0, 0], [0, 0]], float)
+    assert lift_matrix(X)[0, 1] == 4
+
+
+def test_lagged_window():
+    X = np.zeros((6, 1)); X[3, 0] = 1
+    f = lagged(X, 1, 2)[:, 0]
+    assert list(f) == [0, 1, 1, 0, 0, 0]
+
+
+def test_year_shuffle_keeps_marginals():
+    years = np.repeat(np.arange(2000, 2010), 365)
+    rng = np.random.default_rng(1)
+    X = (rng.random((len(years), 3)) < .1).astype(float)
+    Xs = year_shuffle(X, years, rng)
+    assert np.allclose(X.sum(0), Xs.sum(0))
+
+
+def test_bh_monotone():
+    q = bh_fdr(np.array([.01, .04, .03, .5]))
+    assert np.all(q <= 1) and q[0] <= q[1]
+
+
+def test_recommender_prefers_cooccurring():
+    B = np.array([[1, 1, 0], [1, 1, 0], [1, 1, 0], [0, 1, 1], [1, 0, 1]], float)
+    rec = BasketRecommender().fit(B)
+    assert rec.rank([0], "cf")[0] == 1
+    assert rec.rank([0], "arm")[0] == 1
+
+
+def test_baskets():
+    idx = pd.date_range("2001-01-01", periods=10)
+    it = pd.DataFrame({"A": [1, 0, 0, 0, 1, 1, 0, 0, 0, 0], "B": [0, 1, 0, 0, 0, 0, 0, 0, 0, 1]}, index=idx)
+    fw = fixed_windows(it, 5)
+    assert fw[["A", "B"]].values.tolist() == [[1, 1], [1, 1]]
+    ev = declustered_events(it, gap=1)
+    assert len(ev) == 3 and ev.length.tolist() == [2, 2, 1]
+
+
+def test_grid_items_frequencies():
+    rng = np.random.default_rng(0)
+    t = pd.date_range("1991-01-01", "2000-12-31"); t = t[~((t.month == 2) & (t.day == 29))]
+    T, C = len(t), 3
+    arrs = {"precip": rng.gamma(.5, 6, (T, C)).astype("float32"),
+            "tmax": rng.normal(20, 5, (T, C)).astype("float32"), "tmin": rng.normal(10, 5, (T, C)).astype("float32"),
+            "rh": rng.normal(70, 10, (T, C)).astype("float32"), "rhmin": rng.normal(50, 10, (T, C)).astype("float32"),
+            "rad": rng.gamma(4, 3, (T, C)).astype("float32")}
+    H = hb.build_grid_items(t, arrs, base_years=(1991, 2000))
+    names = hb.available_items(arrs)
+    assert H.shape == (T, C, len(names)) and len(names) == 9
+    f = dict(zip(names, H.mean((0, 1))))
+    for h in ("WARMDAY", "WARMNIGHT", "COLDNIGHT", "HUMID", "DRYAIR", "LOWSUN"):
+        assert abs(f[h] - .10) < .02, (h, f[h])
+
+
+def test_rel_humidity():
+    from hazardbasket.prepare import rel_humidity
+    assert abs(rel_humidity(np.array(20.), np.array(20.)) - 100) < 1e-6
+    assert 40 < rel_humidity(np.array(30.), np.array(15.)) < 45
+
+
+def test_rolling_sum_gaps():
+    from hazardbasket.hazards import _rolling_sum
+    x = np.ones((10, 1)); x[3, 0] = np.nan
+    r = _rolling_sum(x, 5)[:, 0]
+    assert np.isnan(r[3]) and abs(r[4] - 5) < 1e-9          # 1 of 5 missing -> scaled to 5
+    x[4, 0] = np.nan
+    assert np.isnan(_rolling_sum(x, 5)[5, 0])               # 2 of 5 missing -> NaN
+
+
+def test_nanpercentile0_matches_numpy():
+    from hazardbasket.hazards import nanpercentile0
+    rng = np.random.default_rng(0)
+    x = rng.normal(size=(200, 30))
+    x[rng.random(x.shape) < .3] = np.nan
+    x[:, 0] = np.nan                       # all-missing column
+    x[:199, 1] = np.nan                    # one valid value
+    for q in (10, 50, 90, 95):
+        with np.errstate(all="ignore"):
+            import warnings; warnings.simplefilter("ignore")
+            ref = np.nanpercentile(x, q, axis=0)
+        np.testing.assert_allclose(nanpercentile0(x, q), ref, equal_nan=True)
+
+
+def test_next_day_model_rare_hazard():
+    rng = np.random.default_rng(0)
+    X = (rng.random((800, 3)) < .2).astype(float); X[:602, 2] = 0     # hazard 2 absent from training targets
+    months = np.tile(np.arange(1, 13).repeat(30), 3)[:800]
+    tr = np.arange(800) < 600
+    import hazardbasket as hb
+    P = hb.NextDayModel(mode="full").fit(X, months, tr).predict_proba(X, months)
+    assert P.shape == (800, 3) and np.allclose(P[:, 2], 0)
+    OR = hb.odds_ratio_matrix(X, months, tr)
+    assert np.isnan(OR[:, 2]).all() and np.isfinite(OR[:, :2]).all()
+
+
+def test_onset_baselines():
+    # climatology: a hazard that always follows an onset by 2 days ranks first; persistence: yesterday's hazard ranks first
+    rng = np.random.default_rng(0); T = 730
+    X = (rng.random((T, 4)) < .05).astype(float)
+    on = np.where(X[:, 0] > 0)[0]; on = on[on + 2 < T]; X[on + 2, 3] = 1; X[on, 3] = 0
+    months = np.tile(np.minimum(np.arange(365) // 31 + 1, 12), 2)              # 12 rough months, 2 years
+    train = np.arange(T) < 365
+    rec = BasketRecommender().fit(X[train])
+    sc = hb.onset_baselines(X, months, train, rec.pop_, horizon=4)
+    t = on[(on > 365) & (on < T - 5)][0]
+    assert np.argmax(np.where(X[t] > 0, -1, sc["climatology"](t))) == 3
+    assert np.all((sc["climatology"](t) >= 0) & (sc["climatology"](t) <= 1))
+    t2 = 400; X2 = X.copy(); X2[t2 - 1] = [0, 1, 0, 0]
+    sc2 = hb.onset_baselines(X2, months, train, rec.pop_)
+    assert np.argmax(sc2["persistence"](t2)) == 1
+    R, used = hb.onset_recall_curves(X, ~train, rec, scorers=sc)
+    assert R["climatology"].shape == R["arm"].shape and np.all(np.diff(R["climatology"], axis=1) >= 0)

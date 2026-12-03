@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use HazardBasket, please cite the software and the GMD paper that describes it."
+title: "HazardBasket: discovering and testing compound and cascading weather hazards with market-basket and recommender-system methods"
+version: 1.0.0
+license: MIT
+type: software
+authors:
+  - family-names: Doan
+    given-names: Quang-Van

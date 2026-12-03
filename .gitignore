@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+~$*
+# inputs and results are not distributed (downloads: README; results: Zenodo archive)
+/data
+data/
+paper/results/
+paper/figures/work/
+examples//data
+data/
+examples/output/
+examples/figures/

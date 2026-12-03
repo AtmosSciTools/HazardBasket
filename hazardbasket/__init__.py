@@ -1,0 +1,28 @@
+"""HazardBasket: recommender-system tools for compound and cascading weather extremes.
+
+Modules follow the workflow, one step each:
+
+1. ``io_jma``, ``io_gsod``, ``io_cpc``, ``io_era5land``  get data (downloaders)
+2. ``prepare``       read and prepare daily data (stations and grids)
+3. ``hazards``       calendar-day thresholds and 0/1 hazard arrays
+4. ``baskets``       fixed windows and declustered episodes
+5. ``cooccurrence``  lift, year-shuffle null, p-values, BH, cosine, hazard map   (modules A, B)
+6. ``anticipation``  onset recommender, surprise, next-day model, odds ratios     (modules C, D, E)
+7. ``spatial``       regimes, cold start, regional cascades, maps                 (module F)
+8. ``evaluate``      out-of-sample scores and year-block bootstrap intervals
+
+All public functions are also available at the top level, e.g. ``hazardbasket.lift_matrix``.
+"""
+__version__ = "1.0.0"
+
+from .prepare import load_jma, load_cpc, load_era5land, rel_humidity, doy365  # noqa: F401
+from .hazards import (ORDER, GROUP, GRID_ORDER, EXTRA_ORDER, GRID_GROUP, LEGACY_NAMES, use_legacy_names, Thresholds, seasonal_threshold,  # noqa: F401
+                      build_items, available_items, nanpercentile0, seasonal_threshold_grid, rolling_sum,
+                      build_grid_items)
+from .baskets import fixed_windows, declustered_events, hazard_cols, windows_grid  # noqa: F401
+from .cooccurrence import (lift_matrix, lagged, year_shuffle, permutation_pvalues, bh_fdr, pair_table,  # noqa: F401
+                           triple_table, lift_per_cell, cosine_per_cell, embedding_mds, cosine_by_period)
+from .anticipation import BasketRecommender, design, NextDayModel, odds_ratio_matrix  # noqa: F401
+from .spatial import (to_map, pair_vectors, compound_regimes, basket_cosine, cold_start_coupling,  # noqa: F401
+                      regional_items, regional_cascades)
+from .evaluate import onset_baselines, onset_recall_curves, basket_completion, block_bootstrap_ci, auc_by_hazard  # noqa: F401
