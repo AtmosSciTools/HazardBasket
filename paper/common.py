@@ -34,8 +34,8 @@ pd.set_option("display.width", 160); pd.set_option("display.max_columns", 24)
 # --- folders (the notebooks run in paper/)
 DATA = "../data/era5land"                         # ERA5-Land Japan box, 1981-2020 (python -m hazardbasket.io_era5land)
 JMA = "../data/jma_kansho/47646.csv"              # Tateno (Tsukuba), JMA daily table
-TSUKUBA = "results/station"                       # the station results the grid code must reproduce (Appendix C1)
-FIGURES = "figures"                               # the figures of the paper (Fig01.png ... FigE10.png)
+TSUKUBA = "results/station"                       # the station results the grid code must reproduce (Sect. 4, Appendix A3)
+FIGURES = "figures"                               # the figures of the paper (Fig01.png ... FigC09.png)
 NB = TAB = FIG = RES = GROUP = None
 FIGNO = {}
 FIG0 = 0
@@ -83,7 +83,7 @@ def _path(step_, key):
     return f"{RES}/{step_[:2]}_{key}.csv"
 
 
-# --- study design: identical to ../02_tsukuba_station/e2e_common.py
+# --- study design (Sect. 5), shared by every notebook
 Y0, Y1, TEST0 = 1981, 2020, 2011
 BASE = (Y0, TEST0 - 1)
 NPERM, NBOOT, HORIZON = 500, 1000, 4
@@ -252,7 +252,7 @@ def year_weights(nboot, years, seed=0):
 
 # --- tier C: odds ratios with year-block intervals, surprise, triples
 def or_picks(nboot, train_years, seed=2):
-    """(nboot, years) training years drawn with replacement, exactly as ../02_tsukuba_station/05 (F22) draws them (seed 2)."""
+    """(nboot, years) training years drawn with replacement, exactly as 1_station_checks, block 05 (F22) draws them (seed 2)."""
     rng = np.random.default_rng(seed); ytr = np.unique(train_years)
     return np.array([rng.choice(ytr, len(ytr), replace=True) for _ in range(nboot)])
 
@@ -260,7 +260,7 @@ def or_picks(nboot, train_years, seed=2):
 def or_cell(Xc, mon, TR, TE, yr, picks):
     """One location: adjusted odds ratios i today -> j tomorrow (hb.odds_ratio_matrix: month + today's hazards, C = 1e4)
     on the training years, on the test years and on the two halves of the training years; and the 95 % year-block
-    interval of the training ORs, refitting every target on each resample of training years (as ../02_tsukuba_station/05)."""
+    interval of the training ORs, refitting every target on each resample of training years (as 1_station_checks, block 05)."""
     from sklearn.linear_model import LogisticRegression
     X = np.asarray(Xc, float); n = X.shape[1]
     out = {"OR": hb.odds_ratio_matrix(X, mon, TR), "OR_test": hb.odds_ratio_matrix(X, mon, TE),
@@ -303,7 +303,7 @@ def or_block_cached(path, Hb, mon, TR, TE, yr, picks):
 def surprise_cell(Xc, train_basket, yr, perms):
     """One location: the surprise (F23) of every 5-day basket with >= 3 hazards (NaN otherwise), from the recommender
     fitted on the training baskets; and the mean surprise of baskets cut from year-shuffle surrogates (same years
-    for every cell; seed 1 and 30 surrogates as ../02_tsukuba_station/05)."""
+    for every cell; seed 1 and 30 surrogates as 1_station_checks, block 05)."""
     X = np.asarray(Xc, float); n = X.shape[1]
     B5 = X[:len(X) // 5 * 5].reshape(-1, 5, n).max(1)
     rec = hb.BasketRecommender().fit(B5[train_basket])
@@ -324,7 +324,7 @@ def surprise_block(Hb, train_basket, yr, perms):
 
 def pairs_only_expected(T, iters=200):
     """IPF over the last three axes (2 x 2 x 2 tables, any leading dimensions): the table closest to T with the same
-    three 2-way margins and no three-way interaction (as ../02_tsukuba_station/03, F12)."""
+    three 2-way margins and no three-way interaction (as 1_station_checks, block 03, F12)."""
     F_ = np.broadcast_to(T.sum((-3, -2, -1), keepdims=True) / 8.0, T.shape).copy()
     for _ in range(iters):
         for ax_ in (-1, -2, -3):
