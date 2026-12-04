@@ -166,20 +166,48 @@ def _station(years=range(2001, 2011)):
     return pd.DataFrame({c: rng.gamma(1, 5, len(t)) for c in hb.hazards.STATION_COLUMNS}, index=t)
 
 
-def test_build_items_checks_columns():
-    df = _station().drop(columns=["gust", "sun"])
-    with pytest.raises(ValueError, match="'gust'.*'sun'"):
-        hb.build_items(df, hb.Thresholds(base=(2001, 2010)))
-    df["gust"] = np.nan; df["sun"] = np.nan                      # not observed: allowed, the hazard is never on
-    items = hb.build_items(df, hb.Thresholds(base=(2001, 2010)))
-    assert items.GUST.sum() == 0 and items.LOWSUN.sum() == 0 and items.WARMDAY.sum() > 0
+def test_build_hazards_uses_the_columns_given():
+    th = hb.Thresholds(base=(2001, 2010))
+    full = hb.build_hazards(_station(), th)
+    assert list(full.columns) == hb.ORDER                        # all eight variables: every hazard
+    df = _station()[["pr", "tmax", "tmin"]]                      # three columns only
+    with pytest.warns(UserWarning, match="hazards not built: .*HUMID"):
+        items = hb.build_hazards(df, th)
+    assert list(items.columns) == ["WARMDAY", "WARMNIGHT", "COLDNIGHT", "HEAVYRAIN", "WET5", "DRY30"]
+    assert (items == full[items.columns]).all().all()            # the same hazards as from the full table
+    df = _station(); df["gust"] = np.nan                         # a column of NaN counts as missing
+    with pytest.warns(UserWarning, match="GUST"):
+        assert "GUST" not in hb.build_hazards(df, th).columns
+    with pytest.raises(ValueError, match="none of the columns"):
+        hb.build_hazards(_station().rename(columns=str.upper), th)
 
 
-def test_build_items_checks_base_years():
+def test_build_hazards_station_equals_one_cell_grid():
+    df, th = _station(), hb.Thresholds(base=(2001, 2010))
+    arrs = {hb.hazards.VARIABLE_OF_COLUMN.get(c, c): df[c].to_numpy()[:, None] for c in df}
+    grid = hb.build_hazards(arrs, th, time=df.index)
+    assert np.array_equal(grid[:, 0, :].astype(int), hb.build_hazards(df, th).values)
+    assert hb.available_items(arrs) == hb.ORDER
+
+
+def test_build_hazards_checks_base_years():
     df = _station()
     with pytest.raises(ValueError, match="outside the data"):
-        hb.build_items(df, hb.Thresholds(base=(1981, 1990)))
+        hb.build_hazards(df, hb.Thresholds(base=(1981, 1990)))
     with pytest.warns(UserWarning, match="cover 5 of the 10 base years"):
-        hb.build_items(df, hb.Thresholds(base=(2006, 2015)))
-    with pytest.raises(ValueError, match="29 February"):
-        hb.build_items(_station().reindex(pd.date_range("2001-01-01", "2010-12-31")), hb.Thresholds(base=(2001, 2010)))
+        hb.build_hazards(df, hb.Thresholds(base=(2006, 2015)))
+    with_29feb = _station().reindex(pd.date_range("2001-01-01", "2010-12-31"))   # 29 February is dropped by the builder
+    assert hb.build_hazards(with_29feb, hb.Thresholds(base=(2001, 2010))).equals(
+        hb.build_hazards(df, hb.Thresholds(base=(2001, 2010))))
+
+
+def test_build_hazards_xarray_grid():
+    xr = pytest.importorskip("xarray")
+    df, th = _station(), hb.Thresholds(base=(2001, 2010))
+    ds = xr.Dataset({c: (("time", "lat", "lon"), np.repeat(df[c].values[:, None, None], 2, 1).repeat(3, 2))
+                     for c in df}, coords={"time": df.index, "lat": [35.0, 36.0], "lon": [139.0, 140.0, 141.0]})
+    for c in ds.data_vars:
+        ds[c][:, 1, 2] = np.nan                                    # a sea cell
+    H = hb.build_hazards(ds, th)
+    assert H.dims == ("time", "lat", "lon", "hazard") and list(H.hazard.values) == hb.ORDER
+    assert (H[:, 0, 1].values == hb.build_hazards(df, th).values).all() and int(H[:, 1, 2].sum()) == 0

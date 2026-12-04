@@ -16,9 +16,9 @@ All public functions are also available at the top level, e.g. ``hazardbasket.li
 __version__ = "1.0.0"
 
 from .prepare import load_jma, load_cpc, load_era5land, rel_humidity, doy365  # noqa: F401
-from .hazards import (ORDER, GROUP, GRID_ORDER, EXTRA_ORDER, GRID_GROUP, LEGACY_NAMES, use_legacy_names, Thresholds, seasonal_threshold,  # noqa: F401
-                      build_items, available_items, nanpercentile0, seasonal_threshold_grid, rolling_sum,
-                      build_grid_items)
+from .hazards import (build_hazards, build_grid_items, available_items, STATION_COLUMNS, Thresholds,  # noqa: F401
+                      ORDER, GROUP, GRID_ORDER, EXTRA_ORDER, GRID_GROUP, LEGACY_NAMES, use_legacy_names,
+                      seasonal_threshold, seasonal_threshold_grid, nanpercentile0, rolling_sum)
 from .baskets import fixed_windows, declustered_events, hazard_cols, windows_grid  # noqa: F401
 from .cooccurrence import (lift_matrix, lagged, year_shuffle, permutation_pvalues, bh_fdr, pair_table,  # noqa: F401
                            triple_table, lift_per_cell, cosine_per_cell, embedding_mds, cosine_by_period)

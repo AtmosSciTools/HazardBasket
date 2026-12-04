@@ -7,7 +7,7 @@ and climatology and persistence forecasts in unseen years. The method and its ap
 the GMD paper (see `CITATION.cff`); this manual explains how to use the package.
 
 **Using your own data?** The hazards are computed automatically from a daily table, so the one thing to get right is
-that table: Sect. 3.1 lists its five conditions and shows how to bring any station file into that form.
+that table: read it with pandas (station) or xarray (grid); Sect. 3.1 lists the three conditions and the variable names.
 
 Contents
 
@@ -30,12 +30,13 @@ gridded input.
 git clone https://github.com/AtmosSciTools/HazardBasket.git
 cd HazardBasket
 python3 -m venv .venv
-.venv/bin/pip install -e ".[test]"            # the package and pytest
+.venv/bin/pip install -e ".[test]"            # the package, pytest and xarray
 .venv/bin/pip install -e ".[paper]"           # also xarray, netCDF4 and Jupyter, for grids and the notebooks
 .venv/bin/python -m pytest                    # unit tests, a few seconds, no data needed
 ```
 
-To run the notebooks of `tests/` and `paper/`, register the environment as a Jupyter kernel:
+Only the package, without a clone: `pip install git+https://github.com/AtmosSciTools/HazardBasket`. To run the
+notebooks of `tests/` and `paper/`, register the environment as a Jupyter kernel:
 
 ```bash
 .venv/bin/python -m ipykernel install --user --name hazardbasket
@@ -44,13 +45,15 @@ To run the notebooks of `tests/` and `paper/`, register the environment as a Jup
 ## 2 Quick start: one station from start to end
 
 `tests/end_to_end_tsukuba.ipynb` runs every step of the workflow on the JMA station Tsukuba (Tateno), 1991–2020, and
-draws a figure at each step: hazards, baskets, lift and lagged lift, the year-shuffle test, the hazard network, the
+draws a figure at each step: hazards, baskets, lift and lagged lift, the year-shuffle test, the hazard networks, the
 ranking of the next hazards and surprise, the next-day model and the evaluation in the test years (2011–2020). The
 data come with the repository (`tests/sample/`), so nothing has to be downloaded. It runs in about 10 s:
 
 ```bash
 .venv/bin/jupyter nbconvert --to notebook --execute --inplace tests/end_to_end_tsukuba.ipynb   # or open it in Jupyter
 ```
+
+Without installing anything, the *Open in Colab* button of the README runs it in the browser.
 
 Each step has a compute cell, which reads the files of the earlier steps and writes its own tables to
 `tests/output/`, and a plot cell, which reads those tables and saves its figure to `tests/output/figures/`. The last
@@ -64,59 +67,67 @@ notebook on other data does not change it.
 The package follows the steps of the paper (Sects. 3 and 5); each step is one module (Table A2 of the paper). All
 public functions are also available at the top level (`import hazardbasket as hb`).
 
-### 3.1 The input table: read this first (`prepare`, `io_jma`, `io_era5land`)
+### 3.1 The input: read with pandas or xarray, then `build_hazards` (`hazards`)
 
-Everything starts from one table, and the hazards are computed from it automatically: give `build_items` a table in
-the form below and it returns the ten 0/1 hazards, with thresholds taken from the data themselves. The table must
-satisfy five conditions.
+There are two kinds of input, and both are read with the usual tools: a **CSV table of a station**, read with pandas,
+and a **NetCDF grid** (time × lat × lon), read with xarray. Either goes as it is to **one function,
+`hb.build_hazards`**, which does the standard preparation (29 February dropped, variables found by their names, cells
+without data skipped) and computes the hazards automatically, with thresholds taken from the data themselves.
 
-| # | Condition | Why | If it is not met |
-|---|---|---|---|
-| 1 | A pandas DataFrame, **one row per day, indexed by date** (`DatetimeIndex`) | thresholds are per calendar day | `TypeError` |
-| 2 | **29 February removed** (every year has 365 days) | calendar days and the year shuffle need equal years | `ValueError` with the line that drops it |
-| 3 | **The eight columns below, with these names** | `build_items` finds the variables by name | `ValueError` naming the missing columns |
-| 4 | **Precipitation in mm** | a wet day is `pr >= 1` (HEAVYRAIN, INTENSE1H) | no error: wrong hazards. Other variables use percentiles, so their units do not matter |
-| 5 | **The base years of the thresholds inside the data** (`Thresholds(base=...)`, default 1981–2010) | the percentiles come from these years | `ValueError` if none is in the data; a warning if only some are |
+```python
+import pandas as pd, xarray as xr
+import hazardbasket as hb
+th = hb.Thresholds(base=(1991, 2020))                                   # base years inside the data
 
-| Column | Variable | Hazards built from it |
+# a station: one row per day
+df = pd.read_csv("tests/sample/tsukuba_daily_1991-2020.csv", index_col="date", parse_dates=True)
+items = hb.build_hazards(df, th)              # DataFrame: day × hazard, 0/1
+
+# a grid: one variable per name, dimensions time × lat × lon (one file or several)
+ds = xr.open_mfdataset(["pr.nc", "tmax.nc", "tmin.nc"]).rename({"t2m_max": "tmax"})
+H = hb.build_hazards(ds, th)                  # DataArray: time × lat × lon × hazard, 0/1 (cells without data: 0)
+```
+
+The data must satisfy three conditions.
+
+| # | Condition | If it is not met |
 |---|---|---|
-| `pr` | daily precipitation (mm) | HEAVYRAIN, DRY30 |
-| `pr1h` | maximum hourly precipitation (mm) | INTENSE1H |
+| 1 | **Daily values indexed by date**: the DataFrame index (`index_col=..., parse_dates=True`), or the `time` dimension of the Dataset | `TypeError` / `ValueError` |
+| 2 | **Precipitation in mm** (a wet day is `pr >= 1`: HEAVYRAIN, INTENSE1H) | no error: wrong hazards. Other variables use percentiles, so their units do not matter |
+| 3 | **The base years of the thresholds inside the data** (`Thresholds(base=...)`, default 1981–2010) | `ValueError` if none is in the data; a warning if only some are |
+
+**The names.** Columns (station) or variables (grid) are found by these names; rename yours with `df.rename(columns=…)`
+or `ds.rename(…)`. **Any subset will do**: each variable gives its hazards, and a warning names those left out.
+
+| Name | Variable | Hazards built from it |
+|---|---|---|
 | `tmax` | daily maximum temperature | WARMDAY |
 | `tmin` | daily minimum temperature | WARMNIGHT, COLDNIGHT |
+| `pr` (or `precip`) | daily precipitation (mm) | HEAVYRAIN, WET5, DRY30 |
 | `rh` | daily mean relative humidity (%) | HUMID |
 | `rhmin` | daily minimum relative humidity (%) | DRYAIR |
+| `sun` (or `rad`) | sunshine duration, or surface solar radiation | LOWSUN |
+| `pr1h` | maximum hourly precipitation (mm) | INTENSE1H |
 | `gust` | maximum gust | GUST |
-| `sun` | sunshine duration | LOWSUN |
 
-A variable you do not have can be a **column of NaN**: its hazard is then never on and the others are unaffected.
-Missing days (NaN) count as days without the hazard. About 30 complete years are advisable: the percentiles and the
-year-shuffle reference both rest on the years.
+With only `pr`, `tmax` and `tmin`, six hazards are made (WARMDAY, WARMNIGHT, COLDNIGHT, HEAVYRAIN, WET5, DRY30), and
+every later step runs on them. The variables must be daily: aggregate hourly data first (e.g.
+`ds.resample(time="1D").max()` for Tmax). Relative humidity from dew point: `hb.rel_humidity(t, td)`.
 
-**JMA tables.** `load_jma` reads a table written by `io_jma` (columns `pr, pr1h, tmean, tmax, tmin, rh, rhmin, ws,
-wsmax, gust, sun`), drops 29 February and turns the JMA '--' (phenomenon absent, e.g. no rain) into 0:
+For the tests against the year-shuffle reference (Sect. 3.4), use **complete calendar years** (1 January to
+31 December): `year_shuffle` exchanges whole years and stops on a partial one, so cut the data to whole years first,
+e.g. `df.loc["1991":"2020"]`. About 30 years are advisable: the percentiles and the year-shuffle reference both rest
+on the years.
 
-```python
-import hazardbasket as hb
-df = hb.load_jma("data/jma_kansho/47646.csv").loc["1981":"2020"]
-```
+**Getting from the grid to the per-cell functions.** `H.stack(cell=("lat", "lon")).transpose("time", "cell",
+"hazard").values` is the (time, cell, hazard) array that `lift_per_cell` and `windows_grid` take. A station is a grid
+with one cell and gives the same hazards. `build_hazards` also takes a dictionary of (time, cell) arrays with
+`time=`; `build_grid_items(t, arrs, base_years=...)`, the name used in the paper's notebooks, does the same.
 
-**Any other station table.** Read it with pandas, rename the columns, drop 29 February:
-
-```python
-import numpy as np, pandas as pd
-df = pd.read_csv("my_station.csv", index_col="date", parse_dates=True)
-df = df.rename(columns={"Precip_mm": "pr", "Tmax_C": "tmax", "Tmin_C": "tmin", "RH_mean": "rh", "RH_min": "rhmin"})
-for c in ("pr1h", "gust", "sun"):                    # not observed at this station
-    df[c] = np.nan
-df = df[~((df.index.month == 2) & (df.index.day == 29))]
-items = hb.build_items(df, hb.Thresholds(base=(1991, 2020)))     # base years inside the data
-```
-
-`tests/end_to_end_tsukuba.ipynb` (step 1) starts from such a table. For grids, `load_era5land(paths)` reads the files
-written by `io_era5land` and returns the time index, a dictionary of (time, cell) arrays (`precip, tmax, tmin, rh,
-rhmin`), the latitudes and longitudes of the land cells and the land mask; `build_grid_items` needs at least
-`precip`, `tmax` and `tmin`, and checks the base years in the same way. Downloads: see the top-level README (*Data*).
+**JMA and ERA5-Land.** The downloaders `io_jma` and `io_era5land` and the readers `load_jma` and `load_era5land` make
+the inputs of the paper (top-level README, *Data*). In JMA tables '--' means that the phenomenon was absent (no rain,
+no sunshine): such days are 0, not missing; `load_jma` sets them to 0, and the sample in `tests/sample/` is already
+written that way.
 
 ### 3.2 Define hazards (`hazards`)
 
@@ -125,15 +136,24 @@ is a percentile of the values within ±`window` days of that date over the base 
 likely in every month (Eq. 1 of the paper).
 
 ```python
-th = hb.Thresholds(upper=90, rain=95, base=(1981, 2010), window=15)
-items = hb.build_items(df, th)          # day × hazard 0/1 DataFrame
+th = hb.Thresholds(upper=90, rain=95, base=(1991, 2020), window=15)
+items = hb.build_hazards(df, th)
 ```
 
-For a station, `build_items` returns ten hazards (`hb.ORDER`): WARMDAY, WARMNIGHT, DRYAIR, DRY30, COLDNIGHT, GUST,
-HEAVYRAIN, INTENSE1H, HUMID, LOWSUN. For a grid, `build_grid_items(t, arrs, base_years=(1981, 2010))` returns a
-(time, cell, hazard) array with the hazards of `hb.available_items(arrs)`: WARMDAY, WARMNIGHT, COLDNIGHT, HEAVYRAIN,
-WET5, DRY30, and HUMID, DRYAIR when humidity is given. The definitions are listed in Table 3 of the paper. Lower-level
-functions (`seasonal_threshold`, `rolling_sum`) build other hazards.
+| Hazard | A day has it when | Threshold |
+|---|---|---|
+| WARMDAY, WARMNIGHT | Tmax, Tmin above | `upper` percentile of the calendar day |
+| COLDNIGHT | Tmin below | 100 − `upper` percentile of the calendar day |
+| HEAVYRAIN, INTENSE1H | daily, maximum hourly precipitation at or above | `rain` percentile of wet days (≥ 1 mm) |
+| WET5 | 5-day precipitation total above | `rain` percentile of the calendar day |
+| DRY30 | `dry_days`-day precipitation total below | 100 − `upper` percentile of the calendar day |
+| HUMID / DRYAIR | mean RH above / minimum RH below | `upper` / 100 − `upper` percentile of the calendar day |
+| LOWSUN | sunshine (or radiation) below | 100 − `upper` percentile of the calendar day |
+| GUST | maximum gust above | `gust` percentile of the calendar day |
+
+`hb.ORDER` lists every hazard in the order of the output, `hb.GROUP` its family (heat, cold, dry, storm). The paper
+uses the eight hazards of ERA5-Land (Table 3 of the paper). Lower-level functions (`seasonal_threshold`,
+`rolling_sum`) build other hazards.
 
 ### 3.3 Build baskets (`baskets`)
 
@@ -172,6 +192,15 @@ train_mask = items.index.year.values <= 2010
 OR = hb.odds_ratio_matrix(items.values.astype(float), months, train_mask)   # adjusted odds ratios (Eq. 14)
 ```
 
+Whether i tends to come before j, rather than the two simply occurring close together, is tested on the asymmetry
+A_ij = lift(i → j) − lift(j → i) against the same year-shuffled surrogates (two-sided, Benjamini–Hochberg over the
+unordered pairs; step 5 of `tests/end_to_end_tsukuba.ipynb`, Table C1 of the paper):
+
+```python
+lag = lambda Z: hb.lift_matrix(Z, hb.lagged(Z, 1, 3))
+obs, p = hb.permutation_pvalues(lambda Z: np.abs(lag(Z) - lag(Z).T), X, years, nperm=500)   # p of |A_ij|
+```
+
 `OR[i, j]` is the multiplicative change in the odds of hazard j tomorrow when hazard i occurs today, with the month and
 the other hazards of the day held fixed. Intervals come from refitting on year-block resamples (Sect. 3.4 of the
 paper; `paper/` shows how).
@@ -203,15 +232,24 @@ rec = hb.BasketRecommender().fit(B5[names].values[B5.year.values <= 2010])
 surprise = [rec.surprise(b) for b in B5[names].values]   # NaN for baskets with fewer than three hazards
 ```
 
-The surprise of a basket (Eq. 7) is high when its hazards rarely occur together in the training years. Compare it with
-baskets of year-shuffled hazards before calling a basket unusual (Sect. 3.2 of the paper).
+The surprise of a basket (Eq. 7) is high when its hazards rarely occur together in the training years. A basket is
+called unusual when its surprise exceeds the 90th percentile of the training scores of all baskets with at least
+three hazards (Sect. 3.2 of the paper):
+
+```python
+s = np.array(surprise); is_train = (B5.year.values <= 2010)
+unusual = (s > np.nanpercentile(s[is_train], 90)) & ~is_train      # unusual baskets in the test years
+```
+
+Comparing the scores with those of baskets built from year-shuffled hazards shows that the score reflects how the
+hazards are linked, not only how often each occurs (Sect. 6.5 of the paper).
 
 ## 4 User choices and their defaults
 
 | Choice | Where | Paper | Effect |
 |---|---|---|---|
 | Training / test years | your masks | 1981–2010 / 2011–2020 | test years are used only to evaluate forecasts |
-| Percentile of the hazards | `Thresholds(upper=…)`, `build_grid_items(upper=…)` | 90 (lower tail 10) | rarer hazards: fewer events, wider intervals |
+| Percentile of the hazards | `Thresholds(upper=…)` | 90 (lower tail 10) | rarer hazards: fewer events, wider intervals |
 | Heavy rain | `Thresholds(rain=…)` | 95th percentile of wet days (≥ 1 mm) | |
 | Calendar window | `Thresholds(window=…)` | ±15 days | |
 | Base years of the thresholds | `Thresholds(base=…)`, `base_years=` | 1981–2010 (the default) | set it to the training years, so that the test years do not enter the thresholds |
@@ -229,21 +267,30 @@ Appendix C6 of the paper shows how the results at one cell change with these cho
 Every analysis function takes plain arrays, so any data set can be used:
 
 - **Your own hazards.** Build a day × hazard 0/1 DataFrame indexed by date (29 February removed, see `hb.doy365`), with
-  any definitions (absolute thresholds, impacts, indices). Steps 3.3–3.7 then apply unchanged. The quick start builds
-  such a table from synthetic series.
-- **A station table.** Bring it to the form of Sect. 3.1 (date index without 29 February, the eight column names,
-  precipitation in mm, base years inside the data) and give it to `build_items`; Sect. 3.1 shows how.
-- **A grid.** Give `build_grid_items` a dictionary of (time, cell) arrays with at least `precip`, `tmax` and `tmin`
-  (`rh`, `rhmin` add HUMID and DRYAIR). Per-cell statistics: `lift_per_cell`, `windows_grid`; the notebooks in
+  any definitions (absolute thresholds, impacts, indices). Steps 3.3–3.7 then apply unchanged.
+- **A station table.** Read it with pandas, rename its columns to the names of Sect. 3.1, give it to `build_hazards`.
+- **A grid.** Read it with xarray, rename its variables, give the Dataset to `build_hazards` (Sect. 3.1). Per-cell statistics: `lift_per_cell`, `windows_grid`; the notebooks in
   `paper/` (`common.py`) show how to run the year-shuffle reference and the models on many cells at once.
 
 The year-shuffle reference needs several complete years (the paper uses 30) and treats years as exchangeable: trends
 and interannual modes can inflate lift (Sect. 7 of the paper).
 
+### Messages you may meet
+
+| Message | Cause | What to do |
+|---|---|---|
+| warning `hazards not built: GUST (no 'gust'), ...` | the table lacks a column of Sect. 3.1, or it holds only NaN | nothing, if you do not have that variable; otherwise rename the column |
+| `build_hazards: none of the columns (variables) ...` | no column or variable has a name of Sect. 3.1 | `df.rename(columns=…)`, `ds.rename(…)` |
+| `build_hazards: index the DataFrame by date` | the CSV was read without a date index | `pd.read_csv(f, index_col="date", parse_dates=True)` |
+| `the base years ... of the thresholds are outside the data` | `Thresholds(base=…)` (default 1981–2010) has no year in the data | choose base years inside the data |
+| warning `the data cover 20 of the 30 base years` | the base years lie partly outside the data | the thresholds use the years present; set `base` to silence it |
+| `year_shuffle needs complete, equal-length years` | a partial year (or 29 February) in the tested rows | cut the table to whole calendar years |
+| a hazard that is never on | its variable is NaN, or its percentile is reached by no day | check the column and its units (precipitation in mm) |
+
 ## 6 Reproducing the paper
 
-`paper/` holds six notebooks that produce every number, table and figure of the paper (the sixth lists the numbers); `paper/README.md` gives the
-order, the run times (about 2 h on eight cores, plus about 3 h for the odds-ratio intervals) and which notebook makes
+`paper/` holds six notebooks that produce every number, table and figure of the paper (the sixth lists the numbers);
+`paper/README.md` gives the order, the run times (about 2 h on eight cores, plus about 3 h for the odds-ratio intervals) and which notebook makes
 which result. Inputs are downloaded as described in the top-level README; results are written to `paper/results/` and
 figures to `paper/figures/`. Each notebook stops if a value differs from an independent calculation.
 
@@ -251,12 +298,13 @@ figures to `paper/figures/`. Each notebook stops if a value differs from an inde
 
 | Module | Function | Purpose |
 |---|---|---|
-| `prepare` | `load_jma`, `load_era5land`, `load_cpc` | read a station table or a grid |
+| `prepare` | `load_jma`, `load_era5land`, `load_cpc` | read the paper's inputs (other data: pandas, xarray) |
 | | `rel_humidity`, `doy365` | relative humidity (Magnus); calendar day without 29 February |
 | `io_jma` | `fetch_station`, `fetch_kansho`, `list_kansho` | download JMA daily tables |
 | `io_era5land` | `fetch`, `fetch_3h`, `merge` | download ERA5-Land from the Copernicus Climate Data Store |
-| `hazards` | `Thresholds`, `build_items` | station hazards |
-| | `build_grid_items`, `available_items` | grid hazards |
+| `hazards` | `build_hazards`, `Thresholds` | the hazards of a station (DataFrame) or a grid (Dataset): the one builder |
+| | `available_items`, `STATION_COLUMNS`, `ORDER`, `GROUP` | hazards made from given variables; the columns read |
+| | `build_grid_items` | the name used in the paper's notebooks (calls `build_hazards`) |
 | | `seasonal_threshold`, `seasonal_threshold_grid`, `rolling_sum` | building blocks of other hazards |
 | `baskets` | `fixed_windows`, `declustered_events`, `windows_grid` | baskets from days, for a station or a grid |
 | `cooccurrence` | `lift_matrix`, `lagged`, `lift_per_cell` | lift and lagged lift |

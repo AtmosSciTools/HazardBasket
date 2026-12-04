@@ -7,3 +7,6 @@ type: software
 authors:
   - family-names: Doan
     given-names: Quang-Van
+    affiliation: "University of Tsukuba"
+repository-code: "https://github.com/AtmosSciTools/HazardBasket"
+url: "https://github.com/AtmosSciTools/HazardBasket"

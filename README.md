@@ -9,34 +9,57 @@ year-shuffle null that keeps each hazard's season and persistence, and climatolo
 unseen years. This repository holds the package, its tests and the notebooks that reproduce the GMD paper (a *Model
 description paper*).
 
-![Hazard networks at Tsukuba](assets/tsukuba_networks.png)
+![HazardBasket at a glance](assets/hazardbasket_overview.png)
 
-*Hazards at Tsukuba, Japan (1991–2010) that occur together on the same day (a, compound) or follow one another within
-three days (b, cascade) more often than a year-shuffle reference allows; red arrows: the order is significant.*
+*One weather station (Tsukuba, Japan, 1991–2020), from [`tests/end_to_end_tsukuba.ipynb`](tests/end_to_end_tsukuba.ipynb):
+hazard pairs that strike on the same day (compound) or follow one another within three days (cascade) more often
+than years shuffled at random allow, and the unusual combinations flagged in years the method has not seen.*
 
 ## Try it
 
 [`tests/end_to_end_tsukuba.ipynb`](tests/end_to_end_tsukuba.ipynb) runs the whole workflow on one station (Tsukuba,
-sample data included) with a figure at each step: hazards, baskets, lift, the year-shuffle test, the hazard networks
-above, the ranking of the next hazards, unusual combinations, the next-day model and its evaluation. Read it on
-GitHub, run it in the browser with the Colab button (about 10 s), or locally. `pytest` runs the same notebook.
+sample data included) with a figure at each step: hazards, baskets, lift, the year-shuffle test, the hazard networks,
+the ranking of the next hazards, unusual combinations, the next-day model and its evaluation. Read it on GitHub, run it
+in the browser with the Colab button (about 10 s), or locally. `pytest` runs the same notebook.
+
+![Every step on one page](assets/hazardbasket_workflow.png)
 
 ## Install and quick use
 
-The user manual is `MANUAL.md`.
+Python 3.10 or later (tested on 3.10, 3.12 and 3.13). The user manual is [`MANUAL.md`](MANUAL.md).
+
+```bash
+pip install git+https://github.com/AtmosSciTools/HazardBasket           # the package only
+```
+
+or, to run the tests and the notebooks, from a clone of this repository:
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -e ".[test,paper]"
 .venv/bin/python -m ipykernel install --user --name hazardbasket   # kernel of the notebooks
 ```
 
+Read the data with pandas (a station CSV) or xarray (a NetCDF grid) and give them to `hb.build_hazards`, the one
+function that turns them into hazards. From the repository root, with the sample data:
+
 ```python
+import pandas as pd
 import hazardbasket as hb
-df = hb.load_jma("data/jma_kansho/47646.csv")                # a JMA daily table (hazardbasket.io_jma)
-items = hb.build_items(df, hb.Thresholds(upper=90))         # 0/1 hazard days
-B = hb.fixed_windows(items, 5)                               # 5-day baskets
-L = hb.lift_matrix(B[hb.ORDER].values)                       # lift of every pair (the empirical LMF)
+df = pd.read_csv("tests/sample/tsukuba_daily_1991-2020.csv", index_col="date", parse_dates=True)
+items = hb.build_hazards(df, hb.Thresholds(base=(1991, 2020)))  # 0/1 days of eleven hazards
+B = hb.fixed_windows(items, 5)                                   # 5-day baskets
+names = list(items.columns)
+L = hb.lift_matrix(B[names].values)                              # lift of every pair (the empirical LMF)
+pairs = hb.pair_table(items.values, names, items.index.year.values, nperm=200)   # tested against shuffled years
 ```
+
+A grid works the same way: `H = hb.build_hazards(xr.open_mfdataset(files), th)` gives a (time, lat, lon, hazard)
+array.
+
+**Your own data.** The columns (or variables) are found by name: any of `tmax, tmin, pr, rh, rhmin, sun, pr1h, gust`
+(precipitation in mm; three of them, `pr, tmax, tmin`, already give six hazards), with base years for the
+thresholds inside the data. [`MANUAL.md`](MANUAL.md), Sect. 3.1, lists the conditions and the hazard of each
+variable. Hazards defined in another way enter directly as a day × hazard 0/1 table.
 
 Modules, in the order of the workflow: `prepare` (read station tables and grids), `hazards` (calendar-day percentile
 thresholds, 0/1 hazards for stations and grids), `baskets` (fixed windows, declustered events), `cooccurrence` (lift,
@@ -49,7 +72,7 @@ odds ratios, surprise), `evaluate` (recall@k, AUC, year-block resampling); data 
 hazardbasket/ (this repository)
   hazardbasket/      the package (v1.0.0)
   tests/             unit tests (pytest) and end_to_end_tsukuba.ipynb, the whole workflow on one station (data in tests/sample/)
-  assets/            the figure of this README (made by tests/end_to_end_tsukuba.ipynb)
+  assets/            the figures of this README, fixed images (make_overview.py draws them from the notebook's tables)
   .github/workflows/ tests.yml: pytest on every push (the badge above)
   paper/             the notebooks that reproduce the paper (paper/README.md: order, run times, what makes what)
     results/         their results          figures/   the figures of the paper (Fig01.png ... FigC09.png)
@@ -71,6 +94,20 @@ python -m hazardbasket.io_jma 40:47646 1981 2020 --out data/jma_kansho/47646.csv
 ```
 
 The notebooks of `paper/` read these files.
+
+## How to cite
+
+If you use HazardBasket, please cite the paper and the software version you used:
+
+- Doan, Q.-V.: HazardBasket v1.0: discovering and testing compound and cascading weather hazards with market-basket
+  and recommender-system methods, submitted to *Geoscientific Model Development* (DOI to be added).
+- Doan, Q.-V.: HazardBasket v1.0.0, Zenodo (DOI to be added), https://github.com/AtmosSciTools/HazardBasket.
+
+`CITATION.cff` holds the same information (GitHub: *Cite this repository*).
+
+## Questions and bug reports
+
+Please open an issue at https://github.com/AtmosSciTools/HazardBasket/issues.
 
 ## Licence
 
