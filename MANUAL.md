@@ -32,62 +32,25 @@ python3 -m venv .venv
 .venv/bin/python -m pytest                    # unit tests, a few seconds, no data needed
 ```
 
-To run the notebooks of `examples/` and `paper/`, register the environment as a Jupyter kernel:
+To run the notebooks of `tests/` and `paper/`, register the environment as a Jupyter kernel:
 
 ```bash
 .venv/bin/python -m ipykernel install --user --name hazardbasket
 ```
 
-## 2 Quick start (no download needed)
+## 2 Quick start: one station from start to end
 
-`examples/quickstart.py` runs the whole workflow on a synthetic climate whose links are known, in about 10 s:
+`tests/end_to_end_tsukuba.ipynb` runs every step of the workflow on the JMA station Tsukuba (Tateno), 1991–2020, and
+draws a figure at each step: hazards, baskets, lift and lagged lift, the year-shuffle test, the hazard network, the
+ranking of the next hazards and surprise, the next-day model and the evaluation in the test years (2011–2020). The
+data come with the repository (`tests/sample/`), so nothing has to be downloaded. It runs in about 10 s:
 
 ```bash
-python examples/quickstart.py
+.venv/bin/jupyter nbconvert --to notebook --execute --inplace tests/end_to_end_tsukuba.ipynb   # or open it in Jupyter
 ```
 
-Four hazards H1–H4 occur on about 10 % of the days, come in spells (day-to-day persistence) and share one seasonal
-cycle, so that even unrelated hazards meet more often than independence predicts. Two links are planted: H2 is switched
-on with H1 on the same day, and H4 on the day after H3. Forty years are simulated; 1981–2010 are the training years and
-2011–2020 the test years. The script prints:
-
-```
-Same-day pairs (q < 0.05: coupled beyond season and persistence)
-hazard with  lift     q
-    H1   H2 3.101 0.015
-    H3   H4 2.304 0.015
-    H2   H4 1.252 0.854
-    H2   H3 1.237 0.854
-    H1   H4 1.222 0.854
-    H1   H3 1.039 0.985
-
-Lagged lift, H3 -> H4: 2.54   H4 -> H3: 1.61
-Adjusted odds ratio, H3 -> H4: 4.04   H1 -> H4: 1.16
-
-Next-day AUC in the test years
-    climatology  persistence   full
-H1        0.676        0.866  0.860
-H2        0.669        0.839  0.847
-H3        0.609        0.835  0.828
-H4        0.653        0.824  0.870
-
-Baskets with at least three hazards: 356 ; the most surprising:
-  1981-03-02 0.74 H1+H3+H4
-  1984-09-18 0.74 H1+H3+H4
-  1985-07-10 0.74 H1+H3+H4
-```
-
-How to read it:
-
-- **Same-day pairs.** Every pair has a lift above 1, because the hazards share a season, but only the two linked pairs
-  pass the year-shuffle reference (q < 0.05). H3 and H4 also share days, since H4 follows H3 and both persist.
-- **Order.** The lagged lift of H3 → H4 is larger than that of H4 → H3, and the adjusted odds ratio of H3 → H4 (4.04)
-  is far above that of an unrelated pair (H1 → H4, 1.16).
-- **Anticipation.** The full next-day model gains over persistence only for the hazards that receive a link (H2, H4);
-  for the others it adds nothing or slightly less.
-- **Unusual baskets.** The most surprising baskets join hazards that are rarely together in the training years.
-
-The results depend on the random seed, but the conclusions do not.
+The last cell checks that every step gives possible values; `pytest` runs the same notebook
+(`tests/test_end_to_end.py`). The sensitivity to user choices (Sect. 4) is not run there.
 
 ## 3 The workflow, step by step
 
@@ -230,7 +193,7 @@ and interannual modes can inflate lift (Sect. 7 of the paper).
 
 ## 6 Reproducing the paper
 
-`paper/` holds five notebooks that produce every number, table and figure of the paper; `paper/README.md` gives the
+`paper/` holds six notebooks that produce every number, table and figure of the paper (the sixth lists the numbers); `paper/README.md` gives the
 order, the run times (about 2 h on eight cores, plus about 3 h for the odds-ratio intervals) and which notebook makes
 which result. Inputs are downloaded as described in the top-level README; results are written to `paper/results/` and
 figures to `paper/figures/`. Each notebook stops if a value differs from an independent calculation.
@@ -256,5 +219,5 @@ figures to `paper/figures/`. Each notebook stops if a value differs from an inde
 | `evaluate` | `auc_by_hazard`, `onset_recall_curves`, `onset_baselines`, `arm_lag_rules`, `arm_lag_scorer` | scores in the test years and their references |
 | | `block_bootstrap_ci` | intervals from resampled whole years |
 
-Most functions have a docstring (`help(hb.pair_table)`). The notebooks in `examples/` work through every step on real
-data, one notebook per step, next to values computed by hand.
+Most functions have a docstring (`help(hb.pair_table)`). `tests/end_to_end_tsukuba.ipynb` calls the functions of
+every step in order on one station.

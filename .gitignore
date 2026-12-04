@@ -11,7 +11,4 @@ __pycache__/
 data/
 paper/results/
 paper/figures/work/
-examples//data
-data/
-examples/output/
-examples/figures/
+tests/output/
