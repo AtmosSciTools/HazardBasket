@@ -1,5 +1,6 @@
 import numpy as np
 import pandas as pd
+import pytest
 
 from hazardbasket import (BasketRecommender, bh_fdr, declustered_events, fixed_windows, lagged,
                          lift_matrix)
@@ -156,3 +157,29 @@ def test_arm_lag_matches_lagged():
     NEWJ = hb.lagged(X, 1, 4) * (1 - X)
     ref = (X.T @ NEWJ) / np.maximum(X.T @ (1 - X), 1); np.fill_diagonal(ref, 0)
     assert np.allclose(hb.arm_lag_rules(X, train, 4), ref)
+
+
+def _station(years=range(2001, 2011)):
+    t = pd.date_range(f"{years[0]}-01-01", f"{years[-1]}-12-31")
+    t = t[~((t.month == 2) & (t.day == 29))]
+    rng = np.random.default_rng(0)
+    return pd.DataFrame({c: rng.gamma(1, 5, len(t)) for c in hb.hazards.STATION_COLUMNS}, index=t)
+
+
+def test_build_items_checks_columns():
+    df = _station().drop(columns=["gust", "sun"])
+    with pytest.raises(ValueError, match="'gust'.*'sun'"):
+        hb.build_items(df, hb.Thresholds(base=(2001, 2010)))
+    df["gust"] = np.nan; df["sun"] = np.nan                      # not observed: allowed, the hazard is never on
+    items = hb.build_items(df, hb.Thresholds(base=(2001, 2010)))
+    assert items.GUST.sum() == 0 and items.LOWSUN.sum() == 0 and items.WARMDAY.sum() > 0
+
+
+def test_build_items_checks_base_years():
+    df = _station()
+    with pytest.raises(ValueError, match="outside the data"):
+        hb.build_items(df, hb.Thresholds(base=(1981, 1990)))
+    with pytest.warns(UserWarning, match="cover 5 of the 10 base years"):
+        hb.build_items(df, hb.Thresholds(base=(2006, 2015)))
+    with pytest.raises(ValueError, match="29 February"):
+        hb.build_items(_station().reindex(pd.date_range("2001-01-01", "2010-12-31")), hb.Thresholds(base=(2001, 2010)))

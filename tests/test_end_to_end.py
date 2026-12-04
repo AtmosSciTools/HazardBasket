@@ -25,3 +25,4 @@ def test_end_to_end_notebook(monkeypatch, tmp_path):
         exec(compile("".join(c["source"]), str(NB), "exec"), ns)   # the last cell holds the asserts
         plt.close("all")
     assert len(list(tmp_path.glob("0*_*.csv"))) == 22             # every step wrote its files
+    assert len(list((tmp_path / "figures").glob("*.png"))) == 9      # and its figure

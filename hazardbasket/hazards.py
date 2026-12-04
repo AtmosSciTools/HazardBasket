@@ -6,6 +6,7 @@
 """
 from __future__ import annotations
 
+import warnings
 from dataclasses import dataclass
 
 import numpy as np
@@ -49,12 +50,46 @@ def seasonal_threshold(x: np.ndarray, doy: np.ndarray, in_base: np.ndarray,
     return thr[doy]
 
 
+STATION_COLUMNS = {"pr": "daily precipitation (mm)", "pr1h": "maximum hourly precipitation (mm)",
+                   "tmax": "daily maximum temperature", "tmin": "daily minimum temperature",
+                   "rh": "daily mean relative humidity (%)", "rhmin": "daily minimum relative humidity (%)",
+                   "gust": "maximum gust", "sun": "sunshine duration"}
+
+
+def _base_mask(yr: np.ndarray, base_years) -> np.ndarray:
+    """Days of the base years. Error if none is in the data (every threshold would be NaN and no hazard would
+    occur); warning if the data cover the base years only in part."""
+    y0, y1 = base_years
+    base = (yr >= y0) & (yr <= y1)
+    first, last = int(yr.min()), int(yr.max())
+    if not base.any():
+        raise ValueError(f"the base years {y0}-{y1} of the thresholds are outside the data ({first}-{last}); "
+                         f"choose base years inside the data, e.g. Thresholds(base=({first}, {last}))")
+    covered = np.unique(yr[base])
+    if len(covered) < y1 - y0 + 1:
+        warnings.warn(f"the data cover {len(covered)} of the {y1 - y0 + 1} base years {y0}-{y1} "
+                      f"({covered.min()}-{covered.max()}); the thresholds come from these years only", stacklevel=3)
+    return base
+
+
 def build_items(df: pd.DataFrame, th: Thresholds | None = None) -> pd.DataFrame:
-    """Return a day x hazard 0/1 DataFrame (columns in ORDER)."""
+    """Return a day x hazard 0/1 DataFrame (columns in ORDER).
+
+    `df`: one row per day, indexed by date (DatetimeIndex) without 29 February, with the columns of
+    STATION_COLUMNS (precipitation in mm: a wet day has pr >= 1). A variable that is not observed can be a column of
+    NaN; its hazard is then never on. The base years of `th` must lie in the data."""
     th = th or Thresholds()
+    if not isinstance(df.index, pd.DatetimeIndex):
+        raise TypeError("build_items needs a DataFrame indexed by date (DatetimeIndex)")
+    missing = [c for c in STATION_COLUMNS if c not in df.columns]
+    if missing:
+        raise ValueError("build_items: missing columns " + ", ".join(f"'{c}' ({STATION_COLUMNS[c]})" for c in missing)
+                         + "; rename your columns to these names, or add a column of NaN for a variable you do not have")
+    if ((df.index.month == 2) & (df.index.day == 29)).any():
+        raise ValueError("build_items: drop 29 February first, e.g. df = df[~((df.index.month == 2) & (df.index.day == 29))]")
     doy = _doy365(df.index)
     yr = df.index.year.values
-    base = (yr >= th.base[0]) & (yr <= th.base[1])
+    base = _base_mask(yr, th.base)
 
     def sq(col, q):
         return seasonal_threshold(np.asarray(col, float), doy, base, q, th.window)
@@ -170,7 +205,7 @@ def build_grid_items(t: pd.DatetimeIndex, arrs: dict, base_years=(1981, 2010), u
     The thresholds come from the days of `base_years` (first, last), or from the days where `base_mask` is True
     (e.g. all years except a held-out block, for cross-validation)."""
     doy = _doy365(t); yr = t.year.values
-    base = np.asarray(base_mask, bool) if base_mask is not None else (yr >= base_years[0]) & (yr <= base_years[1])
+    base = np.asarray(base_mask, bool) if base_mask is not None else _base_mask(yr, base_years)
     pr, tx, tn = arrs["precip"], arrs["tmax"], arrs["tmin"]
     lower = 100 - upper
     wet = np.where(pr >= 1, pr, np.nan)

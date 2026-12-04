@@ -6,6 +6,9 @@ pattern is judged against explicit references, a year-shuffle null that keeps ea
 and climatology and persistence forecasts in unseen years. The method and its application to Japan are described in
 the GMD paper (see `CITATION.cff`); this manual explains how to use the package.
 
+**Using your own data?** The hazards are computed automatically from a daily table, so the one thing to get right is
+that table: Sect. 3.1 lists its five conditions and shows how to bring any station file into that form.
+
 Contents
 
 1. Installation
@@ -49,25 +52,71 @@ data come with the repository (`tests/sample/`), so nothing has to be downloaded
 .venv/bin/jupyter nbconvert --to notebook --execute --inplace tests/end_to_end_tsukuba.ipynb   # or open it in Jupyter
 ```
 
-The last cell checks that every step gives possible values; `pytest` runs the same notebook
-(`tests/test_end_to_end.py`). The sensitivity to user choices (Sect. 4) is not run there.
+Each step has a compute cell, which reads the files of the earlier steps and writes its own tables to
+`tests/output/`, and a plot cell, which reads those tables and saves its figure to `tests/output/figures/`. The last
+cell checks that every step gives possible values; `pytest` runs the same notebook (`tests/test_end_to_end.py`). The
+sensitivity to user choices (Sect. 4) is not run there. To run it on your own station, replace the file of step 1 and
+bring it to the form of Sect. 3.1. The figure at the top of the README is a fixed copy (`assets/`), so running the
+notebook on other data does not change it.
 
 ## 3 The workflow, step by step
 
 The package follows the steps of the paper (Sects. 3 and 5); each step is one module (Table A2 of the paper). All
 public functions are also available at the top level (`import hazardbasket as hb`).
 
-### 3.1 Read the data (`prepare`, `io_jma`, `io_era5land`)
+### 3.1 The input table: read this first (`prepare`, `io_jma`, `io_era5land`)
+
+Everything starts from one table, and the hazards are computed from it automatically: give `build_items` a table in
+the form below and it returns the ten 0/1 hazards, with thresholds taken from the data themselves. The table must
+satisfy five conditions.
+
+| # | Condition | Why | If it is not met |
+|---|---|---|---|
+| 1 | A pandas DataFrame, **one row per day, indexed by date** (`DatetimeIndex`) | thresholds are per calendar day | `TypeError` |
+| 2 | **29 February removed** (every year has 365 days) | calendar days and the year shuffle need equal years | `ValueError` with the line that drops it |
+| 3 | **The eight columns below, with these names** | `build_items` finds the variables by name | `ValueError` naming the missing columns |
+| 4 | **Precipitation in mm** | a wet day is `pr >= 1` (HEAVYRAIN, INTENSE1H) | no error: wrong hazards. Other variables use percentiles, so their units do not matter |
+| 5 | **The base years of the thresholds inside the data** (`Thresholds(base=...)`, default 1981–2010) | the percentiles come from these years | `ValueError` if none is in the data; a warning if only some are |
+
+| Column | Variable | Hazards built from it |
+|---|---|---|
+| `pr` | daily precipitation (mm) | HEAVYRAIN, DRY30 |
+| `pr1h` | maximum hourly precipitation (mm) | INTENSE1H |
+| `tmax` | daily maximum temperature | WARMDAY |
+| `tmin` | daily minimum temperature | WARMNIGHT, COLDNIGHT |
+| `rh` | daily mean relative humidity (%) | HUMID |
+| `rhmin` | daily minimum relative humidity (%) | DRYAIR |
+| `gust` | maximum gust | GUST |
+| `sun` | sunshine duration | LOWSUN |
+
+A variable you do not have can be a **column of NaN**: its hazard is then never on and the others are unaffected.
+Missing days (NaN) count as days without the hazard. About 30 complete years are advisable: the percentiles and the
+year-shuffle reference both rest on the years.
+
+**JMA tables.** `load_jma` reads a table written by `io_jma` (columns `pr, pr1h, tmean, tmax, tmin, rh, rhmin, ws,
+wsmax, gust, sun`), drops 29 February and turns the JMA '--' (phenomenon absent, e.g. no rain) into 0:
 
 ```python
 import hazardbasket as hb
-df = hb.load_jma("data/jma_kansho/47646.csv").loc["1981":"2020"]    # a JMA daily table, 29 February removed
+df = hb.load_jma("data/jma_kansho/47646.csv").loc["1981":"2020"]
 ```
 
-`load_jma` reads a station table with the columns `pr, pr1h, tmean, tmax, tmin, rh, rhmin, ws, wsmax, gust, sun`
-(the format written by `io_jma`). For grids, `load_era5land(paths)` reads the files written by `io_era5land` and returns
-the time index, a dictionary of (time, cell) arrays (`precip, tmax, tmin, rh, rhmin`), the latitudes and longitudes of
-the land cells and the land mask. Downloads: see the top-level README (section *Data*).
+**Any other station table.** Read it with pandas, rename the columns, drop 29 February:
+
+```python
+import numpy as np, pandas as pd
+df = pd.read_csv("my_station.csv", index_col="date", parse_dates=True)
+df = df.rename(columns={"Precip_mm": "pr", "Tmax_C": "tmax", "Tmin_C": "tmin", "RH_mean": "rh", "RH_min": "rhmin"})
+for c in ("pr1h", "gust", "sun"):                    # not observed at this station
+    df[c] = np.nan
+df = df[~((df.index.month == 2) & (df.index.day == 29))]
+items = hb.build_items(df, hb.Thresholds(base=(1991, 2020)))     # base years inside the data
+```
+
+`tests/end_to_end_tsukuba.ipynb` (step 1) starts from such a table. For grids, `load_era5land(paths)` reads the files
+written by `io_era5land` and returns the time index, a dictionary of (time, cell) arrays (`precip, tmax, tmin, rh,
+rhmin`), the latitudes and longitudes of the land cells and the land mask; `build_grid_items` needs at least
+`precip`, `tmax` and `tmin`, and checks the base years in the same way. Downloads: see the top-level README (*Data*).
 
 ### 3.2 Define hazards (`hazards`)
 
@@ -182,8 +231,8 @@ Every analysis function takes plain arrays, so any data set can be used:
 - **Your own hazards.** Build a day × hazard 0/1 DataFrame indexed by date (29 February removed, see `hb.doy365`), with
   any definitions (absolute thresholds, impacts, indices). Steps 3.3–3.7 then apply unchanged. The quick start builds
   such a table from synthetic series.
-- **A station table.** Give a DataFrame with the columns of Sect. 3.1 to `build_items`; missing columns can be filled
-  with NaN, and the hazards built from them are then never on.
+- **A station table.** Bring it to the form of Sect. 3.1 (date index without 29 February, the eight column names,
+  precipitation in mm, base years inside the data) and give it to `build_items`; Sect. 3.1 shows how.
 - **A grid.** Give `build_grid_items` a dictionary of (time, cell) arrays with at least `precip`, `tmax` and `tmin`
   (`rh`, `rhmin` add HUMID and DRYAIR). Per-cell statistics: `lift_per_cell`, `windows_grid`; the notebooks in
   `paper/` (`common.py`) show how to run the year-shuffle reference and the models on many cells at once.
