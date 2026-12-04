@@ -128,3 +128,31 @@ def test_onset_baselines():
     assert np.argmax(sc2["persistence"](t2)) == 1
     R, used = hb.onset_recall_curves(X, ~train, rec, scorers=sc)
     assert R["climatology"].shape == R["arm"].shape and np.all(np.diff(R["climatology"], axis=1) >= 0)
+
+
+def test_arm_lag_rules_by_hand():
+    # conf[i, j] = P(j new within the horizon | i today, j not today), counted day by day
+    rng = np.random.default_rng(3)
+    X = (rng.random((400, 4)) < .2).astype(float); H = 4; train = np.arange(400) < 300
+    conf = hb.arm_lag_rules(X, train, H)
+    for i in range(4):
+        for j in range(4):
+            if i == j:
+                assert conf[i, j] == 0; continue
+            num = den = 0
+            for t in np.flatnonzero(train):
+                if X[t, i] and not X[t, j]:
+                    den += 1; num += X[t + 1:t + 1 + H, j].any()
+            assert np.isclose(conf[i, j], num / max(den, 1))
+    # the scorer averages the rows of the hazards seen on day t (Eq. 12)
+    t = int(np.flatnonzero(X.sum(1) >= 2)[0])
+    assert np.allclose(hb.arm_lag_scorer(X, conf)(t), conf[np.flatnonzero(X[t])].mean(0))
+
+
+def test_arm_lag_matches_lagged():
+    # same rules as the paper notebooks build them with hb.lagged
+    rng = np.random.default_rng(4)
+    X = (rng.random((300, 5)) < .15).astype(float); train = np.ones(300, bool)
+    NEWJ = hb.lagged(X, 1, 4) * (1 - X)
+    ref = (X.T @ NEWJ) / np.maximum(X.T @ (1 - X), 1); np.fill_diagonal(ref, 0)
+    assert np.allclose(hb.arm_lag_rules(X, train, 4), ref)

@@ -213,8 +213,8 @@ def auc_pairs(p, y, yi, ny):
 
 
 def nextday_cell(Xc, mon, TR, TE, yr):
-    """One location (time, hazard): fit the three nested next-day models of F21 on the training days (hb.NextDayModel),
-    score the test days with a known next day, and return everything per test year so that any statistic of F24–F26
+    """One location (time, hazard): fit the three nested next-day models (block 06.1 of 1_station_checks) on the training days (hb.NextDayModel),
+    score the test days with a known next day, and return everything per test year so that any statistic of blocks 07.1–07.3
     on any resample of years is a ratio of sums. Also the weights of the full model (target, lag, hazard)."""
     X = np.asarray(Xc, float); n = X.shape[1]; Yn = np.roll(X, -1, axis=0)
     mk = TE.copy(); mk[-1] = False
@@ -252,7 +252,7 @@ def year_weights(nboot, years, seed=0):
 
 # --- tier C: odds ratios with year-block intervals, surprise, triples
 def or_picks(nboot, train_years, seed=2):
-    """(nboot, years) training years drawn with replacement, exactly as 1_station_checks, block 05 (F22) draws them (seed 2)."""
+    """(nboot, years) training years drawn with replacement, exactly as 1_station_checks, block 06.2 draws them (seed 2)."""
     rng = np.random.default_rng(seed); ytr = np.unique(train_years)
     return np.array([rng.choice(ytr, len(ytr), replace=True) for _ in range(nboot)])
 
@@ -301,7 +301,7 @@ def or_block_cached(path, Hb, mon, TR, TE, yr, picks):
 
 
 def surprise_cell(Xc, train_basket, yr, perms):
-    """One location: the surprise (F23) of every 5-day basket with >= 3 hazards (NaN otherwise), from the recommender
+    """One location: the surprise (block 05.3) of every 5-day basket with >= 3 hazards (NaN otherwise), from the recommender
     fitted on the training baskets; and the mean surprise of baskets cut from year-shuffle surrogates (same years
     for every cell; seed 1 and 30 surrogates as 1_station_checks, block 05)."""
     X = np.asarray(Xc, float); n = X.shape[1]
@@ -324,7 +324,7 @@ def surprise_block(Hb, train_basket, yr, perms):
 
 def pairs_only_expected(T, iters=200):
     """IPF over the last three axes (2 x 2 x 2 tables, any leading dimensions): the table closest to T with the same
-    three 2-way margins and no three-way interaction (as 1_station_checks, block 03, F12)."""
+    three 2-way margins and no three-way interaction (as 1_station_checks, block 03.4)."""
     F_ = np.broadcast_to(T.sum((-3, -2, -1), keepdims=True) / 8.0, T.shape).copy()
     for _ in range(iters):
         for ax_ in (-1, -2, -3):

@@ -179,7 +179,9 @@ The three nested models are the month alone, plus the hazard's own last three da
 days of all hazards (full). The gain of the full model over persistence, in years not used for fitting, is the value
 of the other hazards for anticipation. `block_bootstrap_ci(values, years)` gives its interval by resampling whole
 years. Rankings of the hazards that may newly occur (`BasketRecommender`, `onset_recall_curves`, `onset_baselines`)
-follow Sects. 3.4–3.5 of the paper.
+follow Sects. 3.4–3.5 of the paper. Rules learned from the daily sequence (ARM-lag, Eq. 12) are
+`conf = hb.arm_lag_rules(X, train_days, horizon=4)`, where `train_days` are training days whose next four days are
+also training days; pass `hb.arm_lag_scorer(X, conf)` to `onset_recall_curves` as `scorers={"arm_lag": ...}`.
 
 ### 3.7 Unusual combinations (`anticipation`)
 
@@ -251,7 +253,7 @@ figures to `paper/figures/`. Each notebook stops if a value differs from an inde
 | `anticipation` | `NextDayModel`, `design` | next-day logistic model (climatology, persistence, full) |
 | | `odds_ratio_matrix` | adjusted odds ratios of next-day links |
 | | `BasketRecommender` | popularity and ARM rankings, surprise of a basket |
-| `evaluate` | `auc_by_hazard`, `onset_recall_curves`, `onset_baselines` | scores in the test years and their references |
+| `evaluate` | `auc_by_hazard`, `onset_recall_curves`, `onset_baselines`, `arm_lag_rules`, `arm_lag_scorer` | scores in the test years and their references |
 | | `block_bootstrap_ci` | intervals from resampled whole years |
 
 Most functions have a docstring (`help(hb.pair_table)`). The notebooks in `examples/` work through every step on real

@@ -25,4 +25,5 @@ from .cooccurrence import (lift_matrix, lagged, year_shuffle, permutation_pvalue
 from .anticipation import BasketRecommender, design, NextDayModel, odds_ratio_matrix  # noqa: F401
 from .spatial import (to_map, pair_vectors, compound_regimes, basket_cosine, cold_start_coupling,  # noqa: F401
                       regional_items, regional_cascades)
-from .evaluate import onset_baselines, onset_recall_curves, basket_completion, block_bootstrap_ci, auc_by_hazard  # noqa: F401
+from .evaluate import (onset_baselines, arm_lag_rules, arm_lag_scorer, onset_recall_curves, basket_completion,  # noqa: F401
+                       block_bootstrap_ci, auc_by_hazard)

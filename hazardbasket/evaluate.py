@@ -32,6 +32,30 @@ def onset_baselines(X: np.ndarray, months: np.ndarray, train_mask: np.ndarray, p
     return {"climatology": lambda t: clim[months[t] - 1], "persistence": lambda t: past[t] + .01 * pop}
 
 
+def arm_lag_rules(X: np.ndarray, train_mask: np.ndarray, horizon: int = 4) -> np.ndarray:
+    """Association rules learned from the daily sequence (ARM-lag, Eq. 12 of the paper).
+
+    conf[i, j] = P(j newly occurs within the next `horizon` days | i today, j not today), estimated on the days of
+    `train_mask`. Pass training days whose next `horizon` days are also training days, so that no sample crosses
+    the training-test partition. The diagonal is 0 (a hazard already seen is not a candidate)."""
+    X = np.asarray(X).astype(float)
+    Y = np.zeros_like(X)
+    for h in range(1, horizon + 1):                                   # hazards on days t+1..t+horizon
+        Y[:-h] = np.maximum(Y[:-h], X[h:])
+    new = Y * (1 - X)                                                 # j appears within the horizon, absent today
+    A, NJ = X[train_mask], new[train_mask]
+    conf = (A.T @ NJ) / np.maximum(A.T @ (1 - A), 1)
+    np.fill_diagonal(conf, 0.0)
+    return conf
+
+
+def arm_lag_scorer(X: np.ndarray, conf: np.ndarray):
+    """Score function of the day index for onset_recall_curves (scorers={"arm_lag": ...}): the mean of conf[i, :]
+    over the hazards i seen on day t, r_lag(j | G_t) of Eq. (12)."""
+    X = np.asarray(X)
+    return lambda t: conf[np.flatnonzero(X[t])].mean(0)
+
+
 def onset_recall_curves(X: np.ndarray, test_mask: np.ndarray, rec: BasketRecommender,
                         methods=("cf", "arm", "popularity", "random"), horizon: int = 4,
                         kmax: int = 6, seed: int = 0, scorers: dict | None = None):

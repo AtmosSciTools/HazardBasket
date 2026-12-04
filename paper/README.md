@@ -12,10 +12,11 @@ Run from this folder, in this order (`./run_all.sh` does it):
 | # | Notebook | What it computes | Run time (Apple M1, 8 cores) |
 |---|---|---|---|
 | 1 | `1_station_checks.ipynb` | every formula by hand at the JMA station Tateno, against the package (Sect. 4); the reference for the grid code | ~2 min |
-| 2 | `2_grid.ipynb` | the hazards at the 3769 land cells of Japan and every statistic of the paper at every cell (Sects. 5, 6.2–6.5, Appendices B, C) | ~1.5 h, plus ~3 h for the odds-ratio intervals unless `results/grid/cache/10_or/` is present |
+| 2 | `2_grid.ipynb` | the hazards at the 3769 land cells of Japan and every statistic of the paper at every cell (Sects. 5, 6.2–6.5, Appendices B, C) | ~1.5 h, plus ~3 h for the odds-ratio intervals unless `results/grid/cache/08_or/` is present |
 | 3 | `3_tsukuba.ipynb` | the worked example, the Tsukuba cell (Sect. 6, Tables 3, C1–C3), and the sensitivity to the user choices (Appendix C6) | ~15 min |
 | 4 | `4_synthetic.ipynb` | the synthetic verification (Sect. 4) and the run times (Table A3) | ~23 min |
 | 5 | `5_figures.ipynb` | the maps drawn from saved results, Fig. 1, and the collection of all figures in `figures/` | ~2 min |
+| 6 | `6_paper_numbers.ipynb` | every number quoted in the paper, read from the files in `results/`, with its place in the paper and its source file (`results/paper_numbers.csv`) | < 1 min |
 
 `common.py` holds the study design (years, thresholds, surrogates, horizon), the reading and writing of `results/`,
 the functions that run the package on many grid cells at once, and the map style. `fig01/` draws Fig. 1. Inputs are
@@ -23,29 +24,33 @@ read from `../data/` (not distributed; see the top-level README for the download
 
 ## Where each result comes from
 
-| Paper item | Notebook, block |
+| Paper item | Notebook, section |
 |---|---|
 | Fig. 1 | 5, Fig. 1 (`fig01/fig01_framework.py`) |
 | Fig. 2, Sect. 4; Table A3 | 4 |
-| Figs. 3–5, Sect. 6.1; Fig. C6 | 3, block 09 |
-| Sects. 6.2–6.3 at Tsukuba; Tables C1, C2 | 3, blocks 03, 04, 05_02 |
-| Fig. 6, Fig. 10 | 2 (blocks 02, 03, 05, 14), drawn in 5 (block 15) |
-| Fig. 7, Figs. C3, C4 | 2 (blocks 10, 11, 12), drawn in 5 (block 12) |
-| Fig. 8, Fig. C2, Table B1 | 2 (block 13), drawn in 5 (block 13) |
-| Fig. 9, Sect. 6.4 at Tsukuba | 3, blocks 05_01, 05_02, 06, 07 |
-| Fig. 11, Sect. 6.5 | 2, blocks 11, 16 |
-| Sect. 6.4, hazard frequencies across Japan | 2, block 01 |
-| Fig. C1 | 2 (block 03), drawn in 5 (block 06) |
-| Fig. C5, Table C3, Appendix C6 | 3, block 08 |
-| Fig. C7 | 2, block 17 |
 | Sect. 4, code checks | 1 (and the check cells of 2) |
-| Sect. 5, station against cell | 2, block 14 |
+| Sect. 4, station against cell | 2, section 10 |
+| Figs. 3–5, Sect. 6.1; Fig. C6 | 3, section 09 |
+| Sects. 6.2–6.3 at Tsukuba; Tables C1, C2 | 3, sections 03, 04, 06 |
+| Fig. 6, Fig. 10 | 2 (sections 02, 03, 05, 10), drawn in 5 (section 17) |
+| Fig. 7, Figs. C3, C4 | 2 (sections 08, 09), drawn in 5 (section 15) |
+| Fig. 8, Fig. C2, Table B1 | 2 (sections 03, 08), computed and drawn in 5 (section 16) |
+| Fig. 9, Sect. 6.4 at Tsukuba | 3, sections 05, 06, 07, 10 |
+| Fig. 11, Sect. 6.5 | 2, sections 09, 11 |
+| Sect. 6.4, hazard frequencies across Japan | 2, section 01 |
+| Fig. C1 | 2 (section 03), drawn in 5 (section 13) |
+| Fig. C5, Table C3, Appendix C6 | 3, section 08 |
+| Fig. C7 | 2, section 12 |
 
-The block numbers (01 … 17) are the step numbers of the earlier development notebooks.
+Sections are numbered in the order they run, and their number is the prefix of the files they write (`results/grid/08_*`
+comes from section 08). The grid steps continue from `2_grid` (01–12) into `5_figures` (13–17). Inside
+`1_station_checks` and `3_tsukuba`, blocks are numbered section.block (e.g. 03.2); a markdown cell above each block
+gives the equation of the paper it computes and its assumptions.
 
 ## Rules kept by every notebook
 
 - Discovery and every descriptive statistic use the training years 1981–2010; the test decade 2011–2020 is used only
   to evaluate forecasts.
 - A block stops (`compare`) if a value differs from what an independent calculation gives.
-- Every number quoted in the paper is printed by a block and written to `results/`.
+- Every number quoted in the paper is written to a file in `results/` by the block that computes it; the computing
+  notebooks do not print reports. `6_paper_numbers` reads these files and lists each number with its source.
