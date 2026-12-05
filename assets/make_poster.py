@@ -48,7 +48,7 @@ names = list(persist.index); n = len(names); pos = {h: k for k, h in enumerate(n
 sig = pairs[pairs["class"] == "more"]; lsig = lagged[lagged["class"] == "more"]
 ORD = set(zip(order.loc[order.ordered, "first"], order.loc[order.ordered, "second"]))
 
-W, H = 12, 19.85                               # A4 portrait, a little longer
+W, H = 12, 20.05                               # A4 portrait, a little longer
 fig = plt.figure(figsize=(W, H), facecolor="white")
 fy = lambda inches: inches / H                 # vertical sizes in inches -> figure fraction
 
@@ -75,26 +75,23 @@ def clean(ax):
 
 
 # ================================================================== header
-fig.text(.04, 1 - fy(.35), "HazardBasket", fontsize=34, fontweight="bold", color=INK, va="top")
-fig.text(.335, 1 - fy(.43), "Quang-Van Doan", fontsize=13, fontweight="bold", color=NAVY, va="top")
-fig.text(.335, 1 - fy(.68), "Atmospheric Informatics Laboratory · CCS, University of Tsukuba", fontsize=10,
-         color=INK2, va="top")
-fig.text(.04, 1 - fy(.95), "Which weather hazards strike together, and which follow one another?",
-         fontsize=15.5, color=INK, va="top")
-fig.text(.04, 1 - fy(1.27), "Daily hazards are items, days are baskets: market-basket analysis finds the patterns, "
-         "years shuffled at random test them.", fontsize=10.5, color=INK2, va="top")
+fig.text(.04, 1 - fy(.3), "HazardBasket", fontsize=40, fontweight="bold", color=INK, va="top")
+fig.text(.04, 1 - fy(1.0), "Which weather hazards strike together, and which follow one another?",
+         fontsize=18, color=INK, va="top")
+fig.text(.04, 1 - fy(1.42), "Hazards are items, days are baskets: market-basket analysis finds the patterns, "
+         "shuffled years test them.", fontsize=12.5, color=INK2, va="top")
 LAND = np.load(Path(__file__).with_name("japan_land.npz"))           # ERA5-Land land mask of the Japan box
 axj = fig.add_axes([.81, 1 - fy(2.1), .15, fy(1.85)])
 axj.contourf(LAND["lon"], LAND["lat"], LAND["land"].astype(float), levels=[.5, 1.5], colors=["#d9d8d3"])
 axj.scatter([140.125], [36.057], s=60, color=RED, edgecolor="white", lw=1, zorder=3)
-axj.annotate("Tsukuba", (140.125, 36.057), xytext=(-8, 6), textcoords="offset points", ha="right", fontsize=9,
+axj.annotate("Tsukuba", (140.125, 36.057), xytext=(-8, 6), textcoords="offset points", ha="right", fontsize=11,
              fontweight="bold", color=RED)
 axj.set_xlim(128.5, 146); axj.set_ylim(30, 45.6); axj.set_aspect(1 / np.cos(np.deg2rad(38))); axj.axis("off")
 steps = ["daily data", "hazards", "baskets", "lift", "year-shuffle test", "networks", "surprise", "next hazards"]
-fig.text(.04, 1 - fy(1.72), "   →   ".join(steps), fontsize=11, color=NAVY, va="top")
+fig.text(.04, 1 - fy(1.86), "  →  ".join(steps), fontsize=13, color=NAVY, va="top")
 
 # ================================================================== the centre: two rings, compound and lagged
-top_ring = 1 - fy(2.25); h_ring = fy(5.55)
+top_ring = 1 - fy(2.45); h_ring = fy(5.55)
 ang = np.pi / 2 - 2 * np.pi * np.arange(n) / n; XY = np.c_[np.cos(ang), np.sin(ang)]
 
 
@@ -103,14 +100,14 @@ def ring(x0, title, sub):
     for k, h_ in enumerate(names):
         c = HCOL[h_]; x, y = XY[k]
         ax.add_patch(Circle((x, y), .075 + .013 * np.sqrt(persist.base_rate[h_]), fc=c, ec="white", lw=1.8, zorder=5))
-        ax.text(x, y, f"{persist.base_rate[h_]:.0f}%", ha="center", va="center", fontsize=6.8, color="white",
+        ax.text(x, y, f"{persist.base_rate[h_]:.0f}%", ha="center", va="center", fontsize=7.6, color="white",
                 fontweight="bold", zorder=6)
         lx, ly = XY[k] * 1.27
-        ax.text(lx + .17 * np.sign(round(x, 2)), ly, h_, ha="center", va="center", fontsize=8.6, color=c,
+        ax.text(lx + .17 * np.sign(round(x, 2)), ly, h_, ha="center", va="center", fontsize=9.8, color=c,
                 fontweight="bold", zorder=6)
     ax.set_xlim(-1.75, 1.75); ax.set_ylim(-1.5, 1.85); ax.set_aspect("equal"); ax.set_anchor("N")
-    ax.text(0, 1.85, title, ha="center", va="top", fontsize=15, fontweight="bold", color=INK)
-    ax.text(0, 1.66, sub, ha="center", va="top", fontsize=9.2, color=INK2)
+    ax.text(0, 1.85, title, ha="center", va="top", fontsize=17, fontweight="bold", color=INK)
+    ax.text(0, 1.63, sub, ha="center", va="top", fontsize=10.5, color=INK2)
     return ax
 
 
@@ -119,7 +116,7 @@ for _, r in sig.sort_values("lift").iterrows():
     ax.plot(*XY[[pos[r.i], pos[r.j]]].T, color=GREY, lw=.7 + 2.0 * np.log2(min(r.lift, 16)), alpha=.42, zorder=2,
             solid_capstyle="round")
 ax.legend([Line2D([], [], color=GREY, lw=.7 + 2.0, alpha=.5), Line2D([], [], color=GREY, lw=.7 + 2.0 * 3, alpha=.5)],
-          ["2 × as often", "8 × as often"], loc="lower center", bbox_to_anchor=(.5, -.01), ncol=2, fontsize=8.6,
+          ["2 × as often", "8 × as often"], loc="lower center", bbox_to_anchor=(.5, -.01), ncol=2, fontsize=9.6,
           frameon=False, handlelength=3)
 
 ax = ring(.51, "Lagged association", f"{len(lsig)} links: hazard i today, hazard j within 3 days")
@@ -130,7 +127,7 @@ for _, r in lsig.iterrows():
                                  color=RED if o else "#a9a8a3", alpha=.9, zorder=3 if o else 2, shrinkA=13, shrinkB=16))
 ax.legend([Line2D([], [], color=RED, lw=2.2), Line2D([], [], color="#a9a8a3", lw=2.2)],
           ["i comes before j (order tested)", "order not significant"], loc="lower center", bbox_to_anchor=(.5, -.01),
-          ncol=2, fontsize=8.6, frameon=False, handlelength=3)
+          ncol=2, fontsize=9.6, frameon=False, handlelength=3)
 fig.text(.5, top_ring - h_ring + fy(.02), "Tsukuba, Japan, 1991–2020  ·  node: % of days with the hazard",
          ha="center", va="top", fontsize=8.8, color=MUTED)
 
