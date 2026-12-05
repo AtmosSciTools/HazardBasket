@@ -63,7 +63,7 @@ def test_grid_items_frequencies():
             "tmax": rng.normal(20, 5, (T, C)).astype("float32"), "tmin": rng.normal(10, 5, (T, C)).astype("float32"),
             "rh": rng.normal(70, 10, (T, C)).astype("float32"), "rhmin": rng.normal(50, 10, (T, C)).astype("float32"),
             "rad": rng.gamma(4, 3, (T, C)).astype("float32")}
-    H = hb.build_grid_items(t, arrs, base_years=(1991, 2000))
+    H = hb.build_hazards(arrs, hb.Thresholds(base=(1991, 2000)), time=t)
     names = hb.available_items(arrs)
     assert H.shape == (T, C, len(names)) and len(names) == 9
     f = dict(zip(names, H.mean((0, 1))))

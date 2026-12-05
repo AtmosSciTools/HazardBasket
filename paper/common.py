@@ -28,11 +28,15 @@ from IPython.display import Markdown, display
 
 import hazardbasket as hb
 
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))   # the readers of the paper's inputs
+from readers import load_era5land, load_jma  # noqa: E402
+
 warnings.filterwarnings("ignore", category=FutureWarning)
 pd.set_option("display.width", 160); pd.set_option("display.max_columns", 24)
 
 # --- folders (the notebooks run in paper/)
-DATA = "../data/era5land"                         # ERA5-Land Japan box, 1981-2020 (python -m hazardbasket.io_era5land)
+DATA = "../data/era5land"                         # ERA5-Land Japan box, 1981-2020 (python tools/io_era5land.py)
 JMA = "../data/jma_kansho/47646.csv"              # Tateno (Tsukuba), JMA daily table
 TSUKUBA = "results/station"                       # the station results the grid code must reproduce (Sect. 4, Appendix A3)
 FIGURES = "figures"                               # the figures of the paper (Fig01.png ... FigC09.png)

@@ -10,9 +10,9 @@ Needs a CDS account and ~/.cdsapirc (https://cds.climate.copernicus.eu/how-to-ap
 Units on output: degC, mm/day, MJ m-2 day-1. One request per variable and year, cached in <out>/parts
 so that an interrupted run resumes.
 
-Usage: python -m hazardbasket.io_era5land 1991 2025 [vars...]   -> data/era5land/era5land_japan_<var>_1991-2025.nc
-       python -m hazardbasket.io_era5land t3h 1991 2025         -> tmax3h, tmin3h, tmean3h, d2m3h from 3-hourly data
-       python -m hazardbasket.io_era5land merge 1991 2025 pr ssrd  -> re-merge finished per-year parts only
+Usage: python tools/io_era5land.py 1991 2025 [vars...]   -> data/era5land/era5land_japan_<var>_1991-2025.nc
+       python tools/io_era5land.py t3h 1991 2025         -> tmax3h, tmin3h, tmean3h, d2m3h from 3-hourly data
+       python tools/io_era5land.py merge 1991 2025 pr ssrd  -> re-merge finished per-year parts only
        (faster alternative to the CDS daily-statistics service, whose queue can be very long)
 """
 from __future__ import annotations

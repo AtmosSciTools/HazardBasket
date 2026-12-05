@@ -24,6 +24,15 @@ in the browser with the Colab button (about 10 s), or locally. `pytest` runs the
 
 ![Every step on one page](assets/hazardbasket_workflow.png)
 
+## Gallery
+
+|   |   |   |
+|---|---|---|
+| <a href="tests/end_to_end_tsukuba.ipynb"><img src="assets/gallery/nb_5b_hazard_networks.png" width="100%"></a><br>Compound and cascade networks | <a href="tests/end_to_end_tsukuba.ipynb"><img src="assets/gallery/nb_5_year_shuffle_test.png" width="100%"></a><br>Lift against shuffled years | <a href="tests/end_to_end_tsukuba.ipynb"><img src="assets/gallery/nb_6_surprise.png" width="100%"></a><br>Unusual combinations |
+| <a href="paper/figures/Fig06.png"><img src="assets/gallery/paper_Fig06.png" width="100%"></a><br>Same-day associations across Japan | <a href="paper/figures/Fig07.png"><img src="assets/gallery/paper_Fig07.png" width="100%"></a><br>Next-day odds ratios across Japan | <a href="paper/figures/Fig08.png"><img src="assets/gallery/paper_Fig08.png" width="100%"></a><br>Next-day networks at ten cities |
+
+More in the [gallery](assets/gallery/README.md): every figure of the notebook and of the paper.
+
 ## Install and quick use
 
 Python 3.10 or later (tested on 3.10, 3.12 and 3.13). The user manual is [`MANUAL.md`](MANUAL.md).
@@ -61,10 +70,11 @@ array.
 thresholds inside the data. [`MANUAL.md`](MANUAL.md), Sect. 3.1, lists the conditions and the hazard of each
 variable. Hazards defined in another way enter directly as a day × hazard 0/1 table.
 
-Modules, in the order of the workflow: `prepare` (read station tables and grids), `hazards` (calendar-day percentile
-thresholds, 0/1 hazards for stations and grids), `baskets` (fixed windows, declustered events), `cooccurrence` (lift,
-lagged lift, year-shuffle null, permutation p-values, Benjamini–Hochberg), `anticipation` (rankings, next-day model,
-odds ratios, surprise), `evaluate` (recall@k, AUC, year-block resampling); data readers `io_era5land`, `io_jma`.
+Modules, in the order of the workflow: `hazards` (`build_hazards`: calendar-day percentile thresholds, 0/1 hazards
+for stations and grids), `baskets` (fixed windows, declustered events), `cooccurrence` (lift, lagged lift,
+year-shuffle null, permutation p-values, Benjamini–Hochberg), `anticipation` (rankings, next-day model, odds ratios,
+surprise), `evaluate` (recall@k, AUC, year-block resampling). The downloaders and readers of the paper's inputs are
+not part of the package; they are in `tools/`.
 
 ## Layout
 
@@ -72,28 +82,30 @@ odds ratios, surprise), `evaluate` (recall@k, AUC, year-block resampling); data 
 hazardbasket/ (this repository)
   hazardbasket/      the package (v1.0.0)
   tests/             unit tests (pytest) and end_to_end_tsukuba.ipynb, the whole workflow on one station (data in tests/sample/)
-  assets/            the figures of this README, fixed images (make_overview.py draws them from the notebook's tables)
+  assets/            the figures of this README and the gallery, fixed images (make_overview.py, make_gallery.py)
   .github/workflows/ tests.yml: pytest on every push (the badge above)
+  tools/             downloaders and readers of the paper's inputs (ERA5-Land, JMA); not part of the package
   paper/             the notebooks that reproduce the paper (paper/README.md: order, run times, what makes what)
     results/         their results          figures/   the figures of the paper (Fig01.png ... FigC09.png)
-  data/              inputs (not distributed): ERA5-Land (python -m hazardbasket.io_era5land), JMA station tables
+  data/              the paper's inputs (not distributed; see Data of the paper)
 ```
 
-## Data
+## Data of the paper
 
-Neither input is redistributed; both are downloaded into `data/` (from the repository root):
+Needed only to reproduce the paper; your own data are read with pandas or xarray (*Install and quick use*). Neither
+input of the paper is redistributed; both are downloaded into `data/` (from the repository root):
 
 ```bash
 # ERA5-Land over Japan, 1981-2020 (Copernicus Climate Change Service, https://doi.org/10.24381/cds.e2161bac);
 # needs a CDS account and ~/.cdsapirc
-python -m hazardbasket.io_era5land 1981 2020 pr ssrd      # -> data/era5land/era5land_japan_{pr,ssrd}_1981-2020.nc
-python -m hazardbasket.io_era5land t3h 1981 2020          # -> tmax3h, tmin3h, tmean3h, d2m3h
+python tools/io_era5land.py 1981 2020 pr ssrd            # -> data/era5land/era5land_japan_{pr,ssrd}_1981-2020.nc
+python tools/io_era5land.py t3h 1981 2020                # -> tmax3h, tmin3h, tmean3h, d2m3h
 # JMA daily table of Tateno (Tsukuba, 47646), https://www.data.jma.go.jp/stats/etrn/ (JMA terms of use, with attribution)
 mkdir -p data/jma_kansho
-python -m hazardbasket.io_jma 40:47646 1981 2020 --out data/jma_kansho/47646.csv
+python tools/io_jma.py 40:47646 1981 2020 --out data/jma_kansho/47646.csv
 ```
 
-The notebooks of `paper/` read these files.
+The notebooks of `paper/` read these files with `tools/readers.py`.
 
 ## How to cite
 

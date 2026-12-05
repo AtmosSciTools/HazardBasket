@@ -2,21 +2,22 @@
 
 Modules follow the workflow, one step each:
 
-1. ``io_jma``, ``io_gsod``, ``io_cpc``, ``io_era5land``  get data (downloaders)
-2. ``prepare``       read and prepare daily data (stations and grids)
-3. ``hazards``       calendar-day thresholds and 0/1 hazard arrays
+1. read the data with pandas (a station CSV) or xarray (a NetCDF grid)
+2. ``prepare``       small helpers: relative humidity from dew point, calendar day without 29 February
+3. ``hazards``       build_hazards: calendar-day thresholds and 0/1 hazard arrays
 4. ``baskets``       fixed windows and declustered episodes
 5. ``cooccurrence``  lift, year-shuffle null, p-values, BH, cosine, hazard map   (modules A, B)
 6. ``anticipation``  onset recommender, surprise, next-day model, odds ratios     (modules C, D, E)
 7. ``spatial``       regimes, cold start, regional cascades, maps                 (module F)
 8. ``evaluate``      out-of-sample scores and year-block bootstrap intervals
 
-All public functions are also available at the top level, e.g. ``hazardbasket.lift_matrix``.
+All public functions are also available at the top level, e.g. ``hazardbasket.lift_matrix``. The downloaders and
+readers of the paper's inputs (JMA, ERA5-Land) are in ``tools/`` of the repository, not in the package.
 """
 __version__ = "1.0.0"
 
-from .prepare import load_jma, load_cpc, load_era5land, rel_humidity, doy365  # noqa: F401
-from .hazards import (build_hazards, build_grid_items, available_items, STATION_COLUMNS, Thresholds,  # noqa: F401
+from .prepare import rel_humidity, doy365  # noqa: F401
+from .hazards import (build_hazards, available_items, STATION_COLUMNS, Thresholds,  # noqa: F401
                       ORDER, GROUP, GRID_ORDER, EXTRA_ORDER, GRID_GROUP, LEGACY_NAMES, use_legacy_names,
                       seasonal_threshold, seasonal_threshold_grid, nanpercentile0, rolling_sum)
 from .baskets import fixed_windows, declustered_events, hazard_cols, windows_grid  # noqa: F401

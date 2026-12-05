@@ -5,7 +5,7 @@ Converted to: pr (mm), tmax, tmin, tmean, dewp (degC), rh (daily-mean relative h
 Missing codes (9999.9, 99.99) -> NaN. Precipitation with flag 'I' (no precipitation report for the day)
 is set to NaN rather than 0, since the station simply did not report.
 
-Usage: python -m hazardbasket.io_gsod 1991 2024   -> data/cities/<city>_daily.csv (+ stations_used.csv)
+Usage: python tools/io_gsod.py 1991 2024   -> data/cities/<city>_daily.csv (+ stations_used.csv)
 """
 from __future__ import annotations
 

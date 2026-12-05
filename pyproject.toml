@@ -9,12 +9,12 @@ description = "Market-basket and recommender-system tools for discovering and te
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.10"
-dependencies = ["numpy", "pandas", "scipy", "scikit-learn", "matplotlib", "lxml", "requests", "pyarrow"]
+dependencies = ["numpy", "pandas", "scipy", "scikit-learn", "matplotlib"]
 
 [project.optional-dependencies]
 test = ["pytest", "xarray"]
 grid = ["xarray", "netCDF4"]
-paper = ["xarray", "netCDF4", "jupyter", "nbconvert", "ipykernel"]
+paper = ["xarray", "netCDF4", "jupyter", "nbconvert", "ipykernel", "lxml", "requests", "pyarrow"]   # also tools/
 
 [tool.setuptools]
 packages = ["hazardbasket"]

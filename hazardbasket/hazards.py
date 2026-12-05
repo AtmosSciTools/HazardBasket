@@ -1,13 +1,11 @@
 """Step 3 · Define hazards: calendar-day percentile thresholds and the 0/1 hazard arrays.
 
-One builder, `build_hazards`, for every kind of data: a station table (DataFrame, one row per day) or a grid (a
-dictionary of (time, cell) arrays). It makes the hazards that the given variables allow:
+One builder, `build_hazards`, for every kind of data: a station table (pandas DataFrame, one row per day), a grid
+(xarray Dataset) or a dictionary of (time, cell) arrays. It makes the hazards that the given variables allow:
 
     tmax -> WARMDAY            tmin -> WARMNIGHT, COLDNIGHT       precip (pr) -> HEAVYRAIN, WET5, DRY30
     rh -> HUMID                rhmin -> DRYAIR                    rad (sun) -> LOWSUN
     pr1h -> INTENSE1H          gust -> GUST
-
-`build_grid_items` (grid) is the name used in the paper's notebooks; it calls `build_hazards`.
 """
 from __future__ import annotations
 
@@ -285,10 +283,3 @@ def build_hazards(data, th: Thresholds | None = None, *, time=None, base_mask: n
     if not any(v in data for v in dict(HAZARDS_OF)):
         raise ValueError("build_hazards: the dictionary has none of the keys " + ", ".join(dict(HAZARDS_OF)))
     return _build(pd.DatetimeIndex(time), data, th, base_mask)
-
-
-def build_grid_items(t: pd.DatetimeIndex, arrs: dict, base_years=(1981, 2010), upper=90.0,
-                     rain_q=95.0, base_mask: np.ndarray | None = None) -> np.ndarray:
-    """Grid hazards: the same as `build_hazards(arrs, Thresholds(upper, rain=rain_q, base=base_years), time=t,
-    base_mask=base_mask)` (name of earlier versions). Returns a (time, cell, hazard) bool array."""
-    return build_hazards(arrs, Thresholds(upper=upper, rain=rain_q, base=tuple(base_years)), time=t, base_mask=base_mask)

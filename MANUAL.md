@@ -44,7 +44,7 @@ notebooks of `tests/` and `paper/`, register the environment as a Jupyter kernel
 
 ## 2 Quick start: one station from start to end
 
-`tests/end_to_end_tsukuba.ipynb` runs every step of the workflow on the JMA station Tsukuba (Tateno), 1991–2020, and
+`tests/end_to_end_tsukuba.ipynb` runs every step of the workflow on the weather station Tsukuba, Japan, 1991–2020, and
 draws a figure at each step: hazards, baskets, lift and lagged lift, the year-shuffle test, the hazard networks, the
 ranking of the next hazards and surprise, the next-day model and the evaluation in the test years (2011–2020). The
 data come with the repository (`tests/sample/`), so nothing has to be downloaded. It runs in about 10 s:
@@ -122,12 +122,7 @@ on the years.
 **Getting from the grid to the per-cell functions.** `H.stack(cell=("lat", "lon")).transpose("time", "cell",
 "hazard").values` is the (time, cell, hazard) array that `lift_per_cell` and `windows_grid` take. A station is a grid
 with one cell and gives the same hazards. `build_hazards` also takes a dictionary of (time, cell) arrays with
-`time=`; `build_grid_items(t, arrs, base_years=...)`, the name used in the paper's notebooks, does the same.
-
-**JMA and ERA5-Land.** The downloaders `io_jma` and `io_era5land` and the readers `load_jma` and `load_era5land` make
-the inputs of the paper (top-level README, *Data*). In JMA tables '--' means that the phenomenon was absent (no rain,
-no sunshine): such days are 0, not missing; `load_jma` sets them to 0, and the sample in `tests/sample/` is already
-written that way.
+`time=`, as the paper's notebooks do.
 
 ### 3.2 Define hazards (`hazards`)
 
@@ -290,21 +285,28 @@ and interannual modes can inflate lift (Sect. 7 of the paper).
 ## 6 Reproducing the paper
 
 `paper/` holds six notebooks that produce every number, table and figure of the paper (the sixth lists the numbers);
-`paper/README.md` gives the order, the run times (about 2 h on eight cores, plus about 3 h for the odds-ratio intervals) and which notebook makes
-which result. Inputs are downloaded as described in the top-level README; results are written to `paper/results/` and
-figures to `paper/figures/`. Each notebook stops if a value differs from an independent calculation.
+`paper/README.md` gives the order, the run times (about 2 h on eight cores, plus about 3 h for the odds-ratio
+intervals) and which notebook makes which result. Results are written to `paper/results/` and figures to
+`paper/figures/`. Each notebook stops if a value differs from an independent calculation.
+
+The paper's inputs, ERA5-Land over Japan and JMA station tables, are downloaded and read by scripts in `tools/`,
+outside the package (commands: top-level README, *Data of the paper*); other data are read with pandas or xarray
+(Sect. 3.1).
+
+| Script | Functions | Purpose |
+|---|---|---|
+| `tools/io_era5land.py` | `fetch`, `fetch_3h`, `merge` | download ERA5-Land from the Copernicus Climate Data Store |
+| `tools/io_jma.py` | `fetch_station`, `fetch_kansho`, `list_kansho` | download JMA daily tables |
+| `tools/readers.py` | `load_era5land`, `load_jma`, `load_cpc` | read these files (daily aggregation, relative humidity from dew point, JMA '--' as 0) |
+| `tools/io_cpc.py`, `tools/io_gsod.py`, `tools/jma_store.py` | | other downloaders and a JMA station store (not used by the paper) |
 
 ## 7 Function reference
 
 | Module | Function | Purpose |
 |---|---|---|
-| `prepare` | `load_jma`, `load_era5land`, `load_cpc` | read the paper's inputs (other data: pandas, xarray) |
-| | `rel_humidity`, `doy365` | relative humidity (Magnus); calendar day without 29 February |
-| `io_jma` | `fetch_station`, `fetch_kansho`, `list_kansho` | download JMA daily tables |
-| `io_era5land` | `fetch`, `fetch_3h`, `merge` | download ERA5-Land from the Copernicus Climate Data Store |
+| `prepare` | `rel_humidity`, `doy365` | relative humidity from dew point (Magnus); calendar day without 29 February |
 | `hazards` | `build_hazards`, `Thresholds` | the hazards of a station (DataFrame) or a grid (Dataset): the one builder |
 | | `available_items`, `STATION_COLUMNS`, `ORDER`, `GROUP` | hazards made from given variables; the columns read |
-| | `build_grid_items` | the name used in the paper's notebooks (calls `build_hazards`) |
 | | `seasonal_threshold`, `seasonal_threshold_grid`, `rolling_sum` | building blocks of other hazards |
 | `baskets` | `fixed_windows`, `declustered_events`, `windows_grid` | baskets from days, for a station or a grid |
 | `cooccurrence` | `lift_matrix`, `lagged`, `lift_per_cell` | lift and lagged lift |

@@ -3,7 +3,7 @@ the raw downloads, read by every paper.
 
 Layers
     raw      data/jma_hourly/raw/step<k>/<pack>/<block>/<y0>_<y1>.csv.gz   obsdl hourly CSV (Shift_JIS), never edited
-             data/jma_kansho/<block>.csv                                    etrn daily_s1 tables (hazardbasket.io_jma)
+             data/jma_kansho/<block>.csv                                    etrn daily_s1 tables (tools/io_jma.py)
              data/jma_extra/<block>.csv  (optional; env JMA_EXTRA)           etrn daily psl, pr10m, snow, weather text
     store    data/jma_store/                                                built by `build()`; this module reads it
              hourly/<block>.parquet   daily/<block>.parquet   meta/stations.csv  meta/rh_eras.csv
@@ -41,10 +41,10 @@ corrected RH: 'uniform' applies the factor at every RH, 'ramp' phases it in betw
 never overwritten. Hourly humidity starts in 1990-91; daily rh before 1990 is left as is (not checked).
 
 Build (from the repository root; about 10 min on 6 cores):
-    .venv/bin/python -m hazardbasket.jma_store build [--only 47646 47412] [--workers 6]
-    .venv/bin/python -m hazardbasket.jma_store update           # after a download of the running year (~1-2 min)
-    .venv/bin/python -m hazardbasket.jma_store daily            # daily files only (after changing daily rules)
-    .venv/bin/python -m hazardbasket.jma_store check            # compare the store with the raw files
+    .venv/bin/python tools/jma_store.py build [--only 47646 47412] [--workers 6]
+    .venv/bin/python tools/jma_store.py update           # after a download of the running year (~1-2 min)
+    .venv/bin/python tools/jma_store.py daily            # daily files only (after changing daily rules)
+    .venv/bin/python tools/jma_store.py check            # compare the store with the raw files
 """
 from __future__ import annotations
 
