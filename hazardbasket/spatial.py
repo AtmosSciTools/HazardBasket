@@ -1,5 +1,5 @@
 """Step 7 · Learning across locations (module F): compound regimes, cold-start coupling borrowed from other cells, and
-region-to-region cascades with an asymmetry test; `to_map` puts per-cell values back on the 2-D grid.
+lagged links between regions with an asymmetry test; `to_map` puts per-cell values back on the 2-D grid.
 
 These functions were first written in notebook 02 (blocks G2–G4) and moved here unchanged, with the same random seeds,
 so that the grid demonstration of the paper is reproduced exactly by the package.
@@ -196,9 +196,9 @@ def regional_items(H_hazard: np.ndarray, lat: np.ndarray, lon: np.ndarray, regio
                             for a, b, c, d in regions.values()]).astype(float)
 
 
-def regional_cascades(R: np.ndarray, years: np.ndarray, nperm: int = 500, seed: int = 3, nboot: int = 1000,
+def regional_lagged_lift(R: np.ndarray, years: np.ndarray, nperm: int = 500, seed: int = 3, nboot: int = 1000,
                       boot_seed: int = 11) -> dict:
-    """Cascades between regions: lag-1 lift with the year-shuffle reference, and its asymmetry.
+    """Lagged links between regions: lag-1 lift with the year-shuffle reference, and its asymmetry.
 
     lift[i, j] = lift(R_i(t), R_j(t+1)); p from `permutation_pvalues`, q by Benjamini–Hochberg over the off-diagonal
     links; asymmetry A = lift − lift.T with a 95 % interval from resampling years (day pairs taken within years).

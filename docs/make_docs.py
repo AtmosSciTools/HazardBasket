@@ -42,11 +42,11 @@ MODULES = [
     ("hazards", "Hazards", "Turn daily weather into 0/1 hazard days: calendar-day percentile thresholds and the one "
                            "builder for stations and grids."),
     ("baskets", "Baskets", "Group hazard days into baskets (transactions): fixed windows or declustered episodes."),
-    ("cooccurrence", "Co-occurrence", "Which hazards occur together (compound) or follow one another (cascade), "
+    ("cooccurrence", "Co-occurrence", "Which hazards occur together (compound) or follow one another (lagged association), "
                                       "judged against the year-shuffle reference."),
     ("anticipation", "Anticipation", "Rank the hazards that may come next, the next-day model and odds ratios, "
                                      "and the surprise of a combination."),
-    ("spatial", "Spatial", "Learning across grid cells: compound regimes, cold start, cascades between regions."),
+    ("spatial", "Spatial", "Learning across grid cells: compound regimes, cold start, lagged links between regions."),
     ("evaluate", "Evaluate", "Out-of-sample scores in unseen years and year-block bootstrap intervals."),
 ]
 CONSTANTS = [("ORDER", "Every hazard the builder can make, in the order of its output."),
@@ -144,8 +144,8 @@ R.shape, R.mean(0)''',
     "cold_start_coupling": '''__grid__
 cs = hb.cold_start_coupling(H, years, test0=2011, lat=lat, lon=lon, lengths=(1, 3), n_donors=2, donor_years=10)
 cs.groupby(["years", "method"]).mae.mean().unstack().round(3)    # error of each estimate''',
-    "regional_cascades": '''__grid__
-out = hb.regional_cascades(R, years, nperm=50, nboot=50)
+    "regional_lagged_lift": '''__grid__
+out = hb.regional_lagged_lift(R, years, nperm=50, nboot=50)
 sorted(out)''',
     "onset_baselines": '''sc = hb.onset_baselines(X, months, years <= 2010, rec.pop_)
 t = int(np.flatnonzero((X.sum(1) > 0) & (years > 2010))[0])   # an onset day (>= 1 hazard) in the test years
@@ -649,7 +649,7 @@ TEMPLATE = """<!doctype html>
 <h1>HazardBasket API reference</h1>
 <p class="by">by <a href="https://atmospheric-informatics.github.io/">Quang-Van Doan</a> · <a href="https://atmospheric-informatics.github.io/">Atmospheric Informatics Laboratory</a> ·
 <a href="https://www.ccs.tsukuba.ac.jp/eng/">Center for Computational Sciences (CCS)</a>, University of Tsukuba</p>
-<p>Market-basket and recommender-system tools for compound and cascading weather hazards: daily hazards are items,
+<p>Market-basket and recommender-system tools for compound weather hazards and their temporal associations: daily hazards are items,
 days or short windows are baskets, and every pattern is judged against an explicit reference.</p>
 <p>Every function below is called as <code>hb.name</code> after <code>import hazardbasket as hb</code>. The examples
 run on the Tsukuba sample of the repository; their outputs are real, made when this page was built.</p>

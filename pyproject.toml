@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "hazardbasket"
 version = "1.0.0"
-description = "Market-basket and recommender-system tools for discovering and testing compound and cascading weather hazards"
+description = "Market-basket and recommender-system tools for discovering and testing compound weather hazards and their temporal associations"
 readme = "README.md"
 license = {text = "MIT"}
 authors = [{name = "Quang-Van Doan"}]

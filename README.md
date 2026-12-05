@@ -4,8 +4,8 @@
 [![docs](https://github.com/AtmosSciTools/HazardBasket/actions/workflows/docs.yml/badge.svg)](https://atmosscitools.github.io/HazardBasket/)
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/AtmosSciTools/HazardBasket/blob/main/tests/end_to_end_tsukuba.ipynb)
 
-Market-basket and recommender-system tools for discovering and testing compound and cascading weather hazards:
-daily hazards are items, days or short windows are baskets. Every pattern is judged against an explicit reference: a
+Market-basket and recommender-system tools for discovering and testing compound weather hazards and their temporal
+associations: daily hazards are items, days or short windows are baskets. Every pattern is judged against an explicit reference: a
 year-shuffle null that keeps each hazard's season and persistence, and climatology and persistence forecasts in
 unseen years. This repository holds the package, its tests and the notebooks that reproduce every result of the paper
 that describes the method (in review).
@@ -16,8 +16,9 @@ that describes the method (in review).
 ![HazardBasket at a glance](assets/hazardbasket_poster.png)
 
 *One weather station (Tsukuba, Japan, 1991–2020), from [`tests/end_to_end_tsukuba.ipynb`](tests/end_to_end_tsukuba.ipynb).
-Centre: hazard pairs that strike on the same day (compound) or follow one another within three days (cascade) more
-often than years shuffled at random allow. Below, in the order of the workflow: the hazards and baskets, lift and its
+Centre: hazard pairs that strike on the same day (compound) or follow one another within three days (lagged association)
+more often than years shuffled at random allow; a lagged association is a statistical link, not a proof that one hazard
+causes the other. Below, in the order of the workflow: the hazards and baskets, lift and its
 test, unusual combinations in years the method has not seen, and the anticipation of the next hazards.*
 
 ## Try it
@@ -112,8 +113,8 @@ table with `tools/readers.py`.
 
 If you use HazardBasket, please cite the software version you used:
 
-- Doan, Q.-V.: HazardBasket v1.0.0: discovering and testing compound and cascading weather hazards with market-basket
-  and recommender-system methods, Zenodo (DOI to be added), https://github.com/AtmosSciTools/HazardBasket.
+- Doan, Q.-V.: HazardBasket v1.0.0: discovering and testing compound weather hazards and their temporal associations
+  with market-basket and recommender-system methods, Zenodo (DOI to be added), https://github.com/AtmosSciTools/HazardBasket.
 
 A paper that describes the method is in review; its reference will be added here. `CITATION.cff` holds the same
 information (GitHub: *Cite this repository*).

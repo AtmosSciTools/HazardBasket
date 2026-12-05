@@ -21,7 +21,7 @@ The version described in the paper on the method (in review).
 - Anticipation: the onset recommender (popularity, ARM, item-CF) with its surprise score, ARM-lag rules, the
   next-day logistic model and month-adjusted odds ratios (`BasketRecommender`, `arm_lag_rules`, `NextDayModel`,
   `odds_ratio_matrix`).
-- Learning across locations: compound regimes, cold-start coupling, cascades between regions (`spatial`).
+- Learning across locations: compound regimes, cold-start coupling, lagged links between regions (`spatial`).
 - Evaluation in unseen years: recall@k against climatology and persistence, basket completion, ROC-AUC, year-block
   bootstrap intervals (`evaluate`).
 

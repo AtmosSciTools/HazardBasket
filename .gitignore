@@ -15,3 +15,6 @@ tests/output/
 # the documentation page, built by docs/make_docs.py (on GitHub: .github/workflows/docs.yml)
 docs/index.html
 docs/img/
+
+# log of paper/run_all.sh
+paper/run_all.log

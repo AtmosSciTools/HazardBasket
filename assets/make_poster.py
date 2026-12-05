@@ -1,5 +1,5 @@
 """Draw assets/hazardbasket_poster.png, the figure at the top of the README: an A4-portrait poster with the hazard
-network of one station in the centre (compound links on the same day, cascade links within three days) and the
+network of one station in the centre (compound links on the same day, lagged links within three days) and the
 steps that lead to it and follow from it below. Made from the tables written by tests/end_to_end_tsukuba.ipynb
 (tests/output/). Run from the repository root after the notebook:
 
@@ -93,7 +93,7 @@ axj.set_xlim(128.5, 146); axj.set_ylim(30, 45.6); axj.set_aspect(1 / np.cos(np.d
 steps = ["daily data", "hazards", "baskets", "lift", "year-shuffle test", "networks", "surprise", "next hazards"]
 fig.text(.04, 1 - fy(1.72), "   →   ".join(steps), fontsize=11, color=NAVY, va="top")
 
-# ================================================================== the centre: two rings, compound and cascade
+# ================================================================== the centre: two rings, compound and lagged
 top_ring = 1 - fy(2.25); h_ring = fy(5.55)
 ang = np.pi / 2 - 2 * np.pi * np.arange(n) / n; XY = np.c_[np.cos(ang), np.sin(ang)]
 
@@ -122,7 +122,7 @@ ax.legend([Line2D([], [], color=GREY, lw=.7 + 2.0, alpha=.5), Line2D([], [], col
           ["2 × as often", "8 × as often"], loc="lower center", bbox_to_anchor=(.5, -.01), ncol=2, fontsize=8.6,
           frameon=False, handlelength=3)
 
-ax = ring(.51, "Cascade", f"{len(lsig)} links: hazard i today, hazard j within 3 days")
+ax = ring(.51, "Lagged association", f"{len(lsig)} links: hazard i today, hazard j within 3 days")
 for _, r in lsig.iterrows():
     o = (r.i, r.j) in ORD
     ax.add_patch(FancyArrowPatch(XY[pos[r.i]], XY[pos[r.j]], connectionstyle="arc3,rad=.22",
