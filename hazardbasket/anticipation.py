@@ -12,6 +12,8 @@ class BasketRecommender:
         self.min_items = min_items
 
     def fit(self, B: np.ndarray, months: np.ndarray | None = None):
+        """Learn popularity, co-occurrence, P(j | i) and item cosine from the baskets B (basket × hazard 0/1)
+        that hold at least `min_items` hazards. `months` is not used."""
         B = np.asarray(B, float)
         B = B[B.sum(1) >= self.min_items]
         self.n = B.shape[1]
@@ -25,6 +27,8 @@ class BasketRecommender:
         return self
 
     def scores(self, given, method: str = "cf") -> np.ndarray:
+        """Score of every hazard given the hazards `given` (indices): 'cf' sum of item cosines, 'arm' mean of
+        P(j | i), 'popularity' training frequency. Hazards in `given` get -inf."""
         given = np.atleast_1d(np.asarray(given, int))
         if method == "popularity":
             s = self.pop_.copy()
@@ -38,6 +42,7 @@ class BasketRecommender:
         return s
 
     def rank(self, given, method: str = "cf") -> np.ndarray:
+        """Indices of the hazards not in `given`, best first (see `scores`)."""
         s = self.scores(given, method)
         return np.array([j for j in np.argsort(-s) if np.isfinite(s[j])])
 

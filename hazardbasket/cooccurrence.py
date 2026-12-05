@@ -83,6 +83,8 @@ def pair_table(X: np.ndarray, names, years: np.ndarray, nperm: int = 500) -> pd.
 
 
 def triple_table(X: np.ndarray, names, min_count: int = 5) -> pd.DataFrame:
+    """All hazard triples seen together on at least `min_count` rows of X (time or basket × hazard), with their
+    count and lift P(i, j, k) / (P(i) P(j) P(k)), sorted by lift (largest first)."""
     rows = []
     pm = X.mean(0)
     for i, j, k in combinations(range(len(names)), 3):
@@ -122,7 +124,8 @@ def embedding_mds(cos: np.ndarray, seed: int = 3) -> np.ndarray:
 
 
 def cosine_by_period(B: np.ndarray, mask_a: np.ndarray, mask_b: np.ndarray, min_items: int = 2):
-    """Item-item cosine in two periods (coupling drift)."""
+    """Item-item cosine of the baskets B (basket × hazard 0/1) in two periods, the rows of `mask_a` and of
+    `mask_b` (coupling drift). Returns the two (hazard, hazard) matrices."""
     out = []
     for m in (mask_a, mask_b):
         Z = B[m & (B.sum(1) >= min_items)]

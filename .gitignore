@@ -12,3 +12,6 @@ data/
 paper/results/
 paper/figures/work/
 tests/output/
+# the documentation page, built by docs/make_docs.py (on GitHub: .github/workflows/docs.yml)
+docs/index.html
+docs/img/

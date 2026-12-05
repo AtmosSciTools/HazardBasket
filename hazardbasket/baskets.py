@@ -43,6 +43,7 @@ def declustered_events(items: pd.DataFrame, gap: int = 1) -> pd.DataFrame:
 
 
 def hazard_cols(B: pd.DataFrame, names) -> np.ndarray:
+    """The hazard columns `names` of a basket table (e.g. from `fixed_windows`) as a float array."""
     return B[list(names)].values.astype(float)
 
 

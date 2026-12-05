@@ -1,6 +1,7 @@
 # HazardBasket v1.0
 
 [![tests](https://github.com/AtmosSciTools/HazardBasket/actions/workflows/tests.yml/badge.svg)](https://github.com/AtmosSciTools/HazardBasket/actions/workflows/tests.yml)
+[![docs](https://github.com/AtmosSciTools/HazardBasket/actions/workflows/docs.yml/badge.svg)](https://atmosscitools.github.io/HazardBasket/)
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/AtmosSciTools/HazardBasket/blob/main/tests/end_to_end_tsukuba.ipynb)
 
 Market-basket and recommender-system tools for discovering and testing compound and cascading weather hazards:
@@ -35,7 +36,10 @@ More in the [gallery](assets/gallery/README.md): every figure of the notebook an
 
 ## Install and quick use
 
-Python 3.10 or later (tested on 3.10, 3.12 and 3.13). The user manual is [`MANUAL.md`](MANUAL.md).
+Python 3.10 or later (tested on 3.10, 3.12 and 3.13). The user manual is [`MANUAL.md`](MANUAL.md); the
+documentation website, https://atmosscitools.github.io/HazardBasket/, holds this overview, the manual and the API
+reference (every function with an example that runs). It is built from these files by `docs/make_docs.py` on every
+push; `python docs/make_docs.py` builds it locally as `docs/index.html`.
 
 ```bash
 pip install git+https://github.com/AtmosSciTools/HazardBasket           # the package only
@@ -82,8 +86,9 @@ not part of the package; they are in `tools/`.
 hazardbasket/ (this repository)
   hazardbasket/      the package (v1.0.0)
   tests/             unit tests (pytest) and end_to_end_tsukuba.ipynb, the whole workflow on one station (data in tests/sample/)
+  docs/              make_docs.py: builds the documentation website (overview, manual, API reference)
   assets/            the figures of this README and the gallery, fixed images (make_overview.py, make_gallery.py)
-  .github/workflows/ tests.yml: pytest on every push (the badge above)
+  .github/workflows/ tests.yml: pytest on every push; docs.yml: the documentation website (badges above)
   tools/             downloaders and readers of the paper's inputs (ERA5-Land, JMA); not part of the package
   paper/             the notebooks that reproduce the paper (paper/README.md: order, run times, what makes what)
     results/         their results          figures/   the figures of the paper (Fig01.png ... FigC09.png)

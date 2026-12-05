@@ -51,7 +51,8 @@ def arm_lag_rules(X: np.ndarray, train_mask: np.ndarray, horizon: int = 4) -> np
 
 def arm_lag_scorer(X: np.ndarray, conf: np.ndarray):
     """Score function of the day index for onset_recall_curves (scorers={"arm_lag": ...}): the mean of conf[i, :]
-    over the hazards i seen on day t, r_lag(j | G_t) of Eq. (12)."""
+    over the hazards i seen on day t, r_lag(j | G_t) of Eq. (12). Meant for onset days (>= 1 hazard), as in
+    onset_recall_curves; a day without hazards gives NaN."""
     X = np.asarray(X)
     return lambda t: conf[np.flatnonzero(X[t])].mean(0)
 
@@ -121,6 +122,8 @@ def block_bootstrap_ci(values: np.ndarray, groups: np.ndarray, stat=np.mean, nbo
 
 
 def auc_by_hazard(Y: np.ndarray, P: np.ndarray, mask: np.ndarray) -> np.ndarray:
+    """ROC-AUC of the probabilities P against the outcomes Y (time × hazard) on the days of `mask`, one per hazard;
+    NaN for a hazard that never or always occurs on those days."""
     out = []
     for j in range(Y.shape[1]):
         y = Y[mask, j]

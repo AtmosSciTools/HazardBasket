@@ -14,6 +14,7 @@ from .cooccurrence import bh_fdr, lift_matrix, permutation_pvalues
 
 
 def to_map(values: np.ndarray, mask2d: np.ndarray) -> np.ndarray:
+    """Put per-cell values back on the 2-D grid: the cells where `mask2d` is True, NaN elsewhere."""
     out = np.full(mask2d.shape, np.nan); out[mask2d] = values
     return out
 
