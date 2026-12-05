@@ -3,9 +3,8 @@
 These notebooks produce every number, table and figure of the paper "HazardBasket v1.0" and its appendices, and
 nothing else. Each notebook is a sequence of blocks; a block computes one step and writes its results to `results/`
 (`results/station/`, `results/grid/`, `results/tsukuba/`, `results/synthetic/`). Only the figures of the paper are
-drawn; `figures/` holds them as Fig01.png ... Fig11.png and FigC01.png ... FigC09.png. The appendix files keep an
-earlier numbering: FigC05–FigC09.png are Figs. C3–C7 of the paper, and FigA01, FigC03 and FigC04.png are no longer
-in it.
+drawn; `figures/` holds them under their numbers in the paper, Fig01.png ... Fig10.png and FigC01.png ...
+FigC08.png. FigA01, FigS1 and FigS2.png are collected as well but are not in the paper.
 
 Run from this folder, in this order (`./run_all.sh` does it):
 
@@ -13,7 +12,7 @@ Run from this folder, in this order (`./run_all.sh` does it):
 |---|---|---|---|
 | 1 | `1_station_checks.ipynb` | every formula by hand at the JMA station Tateno, against the package (Sect. 4); the reference for the grid code | ~2 min |
 | 2 | `2_grid.ipynb` | the hazards at the 3769 land cells of Japan and every statistic of the paper at every cell (Sects. 5, 6.2–6.5, Appendices B, C) | ~1.5 h, plus ~3 h for the odds-ratio intervals unless `results/grid/cache/08_or/` is present |
-| 3 | `3_tsukuba.ipynb` | the worked example, the Tsukuba cell (Sect. 6, Tables 3, C1–C3), and the sensitivity to the user choices (Appendix C6) | ~15 min |
+| 3 | `3_tsukuba.ipynb` | the worked example, the Tsukuba cell (Sect. 6, Tables 3, C1–C3), and the sensitivity to the user choices (Appendix C7) | ~15 min |
 | 4 | `4_synthetic.ipynb` | the synthetic verification (Sect. 4) and the run times (Table A3) | ~23 min |
 | 5 | `5_figures.ipynb` | the maps drawn from saved results, Fig. 1, and the collection of all figures in `figures/` | ~2 min |
 | 6 | `6_paper_numbers.ipynb` | every number quoted in the paper, read from the files in `results/`, with its place in the paper and its source file (`results/paper_numbers.csv`) | < 1 min |
@@ -61,17 +60,17 @@ attribution).
 | Fig. 2, Sect. 4; Table A3 | 4 |
 | Sect. 4, code checks | 1 (and the check cells of 2) |
 | Sect. 4, station against cell | 2, section 10 |
-| Figs. 3–5, Sect. 6.1; Fig. C6 | 3, section 09 |
+| Figs. 3–5, Sect. 6.1; Fig. C7 | 3, section 09 |
 | Sects. 6.2–6.3 at Tsukuba; Tables C1, C2 | 3, sections 03, 04, 06 |
-| Fig. 6, Fig. 10 | 2 (sections 02, 03, 05, 10), drawn in 5 (section 17) |
-| Fig. 7, Figs. C3, C4 | 2 (sections 08, 09), drawn in 5 (section 15) |
+| Fig. 6, Fig. C3 | 2 (sections 02, 03, 05, 10), drawn in 5 (section 17) |
+| Fig. 7, Figs. C4, C5 | 2 (sections 08, 09), drawn in 5 (section 15) |
 | Fig. 8, Fig. C2, Table B1 | 2 (sections 03, 08), computed and drawn in 5 (section 16) |
 | Fig. 9, Sect. 6.4 at Tsukuba | 3, sections 05, 06, 07, 10 |
-| Fig. 11, Sect. 6.5 | 2, sections 09, 11 |
+| Fig. 10, Sect. 6.5 | 2, sections 09, 11 |
 | Sect. 6.4, hazard frequencies across Japan | 2, section 01 |
 | Fig. C1 | 2 (section 03), drawn in 5 (section 13) |
-| Fig. C5, Table C3, Appendix C6 | 3, section 08 |
-| Fig. C7 | 2, section 12 |
+| Fig. C6, Table C3, Appendix C7 | 3, section 08 |
+| Fig. C8 | 2, section 12 |
 
 Sections are numbered in the order they run, and their number is the prefix of the files they write (`results/grid/08_*`
 comes from section 08). The grid steps continue from `2_grid` (01–12) into `5_figures` (13–17). Inside

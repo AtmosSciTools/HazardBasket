@@ -39,7 +39,7 @@ pd.set_option("display.width", 160); pd.set_option("display.max_columns", 24)
 DATA = "../data/era5land"                         # ERA5-Land Japan box, 1981-2020 (python tools/io_era5land.py)
 JMA = "../data/jma_kansho/47646.csv"              # Tateno (Tsukuba), JMA daily table
 TSUKUBA = "results/station"                       # the station results the grid code must reproduce (Sect. 4, Appendix A3)
-FIGURES = "figures"                               # the figures of the paper (Fig01.png ... FigC09.png)
+FIGURES = "figures"                               # the figures of the paper (Fig01.png ... FigC08.png)
 NB = TAB = FIG = RES = GROUP = None
 FIGNO = {}
 FIG0 = 0

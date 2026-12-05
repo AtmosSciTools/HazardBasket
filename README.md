@@ -86,7 +86,7 @@ hazardbasket/ (this repository)
   .github/workflows/ tests.yml: pytest on every push; docs.yml: the documentation website (badges above)
   tools/             downloaders and readers of the paper's inputs (ERA5-Land, JMA); not part of the package
   paper/             the notebooks that reproduce the paper (paper/README.md: order, run times, what makes what)
-    results/         their results          figures/   the figures of the paper (Fig01.png ... FigC09.png)
+    results/         their results          figures/   the figures of the paper (Fig01.png ... FigC08.png)
   data/              the paper's inputs (not distributed; see Data of the paper)
 ```
 
