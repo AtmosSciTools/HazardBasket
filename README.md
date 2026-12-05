@@ -10,11 +10,12 @@ year-shuffle null that keeps each hazard's season and persistence, and climatolo
 unseen years. This repository holds the package, its tests and the notebooks that reproduce the GMD paper (a *Model
 description paper*).
 
-![HazardBasket at a glance](assets/hazardbasket_overview.png)
+![HazardBasket at a glance](assets/hazardbasket_poster.png)
 
-*One weather station (Tsukuba, Japan, 1991–2020), from [`tests/end_to_end_tsukuba.ipynb`](tests/end_to_end_tsukuba.ipynb):
-hazard pairs that strike on the same day (compound) or follow one another within three days (cascade) more often
-than years shuffled at random allow, and the unusual combinations flagged in years the method has not seen.*
+*One weather station (Tsukuba, Japan, 1991–2020), from [`tests/end_to_end_tsukuba.ipynb`](tests/end_to_end_tsukuba.ipynb).
+Centre: hazard pairs that strike on the same day (compound) or follow one another within three days (cascade) more
+often than years shuffled at random allow. Below, in the order of the workflow: the hazards and baskets, lift and its
+test, unusual combinations in years the method has not seen, and the anticipation of the next hazards.*
 
 ## Try it
 
@@ -22,17 +23,6 @@ than years shuffled at random allow, and the unusual combinations flagged in yea
 sample data included) with a figure at each step: hazards, baskets, lift, the year-shuffle test, the hazard networks,
 the ranking of the next hazards, unusual combinations, the next-day model and its evaluation. Read it on GitHub, run it
 in the browser with the Colab button (about 10 s), or locally. `pytest` runs the same notebook.
-
-![Every step on one page](assets/hazardbasket_workflow.png)
-
-## Gallery
-
-|   |   |   |
-|---|---|---|
-| <a href="tests/end_to_end_tsukuba.ipynb"><img src="assets/gallery/nb_5b_hazard_networks.png" width="100%"></a><br>Compound and cascade networks | <a href="tests/end_to_end_tsukuba.ipynb"><img src="assets/gallery/nb_5_year_shuffle_test.png" width="100%"></a><br>Lift against shuffled years | <a href="tests/end_to_end_tsukuba.ipynb"><img src="assets/gallery/nb_6_surprise.png" width="100%"></a><br>Unusual combinations |
-| <a href="paper/figures/Fig06.png"><img src="assets/gallery/paper_Fig06.png" width="100%"></a><br>Same-day associations across Japan | <a href="paper/figures/Fig07.png"><img src="assets/gallery/paper_Fig07.png" width="100%"></a><br>Next-day odds ratios across Japan | <a href="paper/figures/Fig08.png"><img src="assets/gallery/paper_Fig08.png" width="100%"></a><br>Next-day networks at ten cities |
-
-More in the [gallery](assets/gallery/README.md): every figure of the notebook and of the paper.
 
 ## Install and quick use
 
@@ -87,7 +77,7 @@ hazardbasket/ (this repository)
   hazardbasket/      the package (v1.0.0)
   tests/             unit tests (pytest) and end_to_end_tsukuba.ipynb, the whole workflow on one station (data in tests/sample/)
   docs/              make_docs.py: builds the documentation website (overview, manual, API reference)
-  assets/            the figures of this README and the gallery, fixed images (make_overview.py, make_gallery.py)
+  assets/            the figure of this README, a fixed image (make_poster.py)
   .github/workflows/ tests.yml: pytest on every push; docs.yml: the documentation website (badges above)
   tools/             downloaders and readers of the paper's inputs (ERA5-Land, JMA); not part of the package
   paper/             the notebooks that reproduce the paper (paper/README.md: order, run times, what makes what)
