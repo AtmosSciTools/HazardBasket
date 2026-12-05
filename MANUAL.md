@@ -297,7 +297,7 @@ outside the package (commands: top-level README, *Data of the paper*); other dat
 |---|---|---|
 | `tools/io_era5land.py` | `fetch`, `fetch_3h`, `merge` | download ERA5-Land from the Copernicus Climate Data Store |
 | `tools/io_jma.py` | `fetch_station`, `fetch_kansho`, `list_kansho` | download JMA daily tables |
-| `tools/readers.py` | `load_era5land`, `load_jma`, `load_cpc` | read these files (daily aggregation, relative humidity from dew point, JMA '--' as 0) |
+| `tools/readers.py` | `load_jma`, `load_cpc` | read the JMA tables ('--' as 0) and the CPC files; the ERA5-Land files are read with xarray in `paper/2_grid.ipynb` |
 | `tools/io_cpc.py`, `tools/io_gsod.py`, `tools/jma_store.py` | | other downloaders and a JMA station store (not used by the paper) |
 
 ## 7 Function reference

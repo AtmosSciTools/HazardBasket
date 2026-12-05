@@ -30,7 +30,7 @@ import hazardbasket as hb
 
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))   # the readers of the paper's inputs
-from readers import load_era5land, load_jma  # noqa: E402
+from readers import load_jma  # noqa: E402
 
 warnings.filterwarnings("ignore", category=FutureWarning)
 pd.set_option("display.width", 160); pd.set_option("display.max_columns", 24)

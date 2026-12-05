@@ -100,7 +100,8 @@ mkdir -p data/jma_kansho
 python tools/io_jma.py 40:47646 1981 2020 --out data/jma_kansho/47646.csv
 ```
 
-The notebooks of `paper/` read these files with `tools/readers.py`.
+The notebooks of `paper/` read the ERA5-Land files with xarray, as any NetCDF data (`paper/2_grid.ipynb`), and the JMA
+table with `tools/readers.py`.
 
 ## How to cite
 

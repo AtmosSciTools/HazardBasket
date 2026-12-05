@@ -1,6 +1,6 @@
-"""Readers of the paper's inputs, moved from the package (`hazardbasket.prepare`) unchanged: JMA daily tables written by
-io_jma, ERA5-Land files written by io_era5land and CPC files written by io_cpc. Other data are read with pandas or
-xarray and given to `hazardbasket.build_hazards`."""
+"""Readers of inputs with a format of their own, moved from the package (`hazardbasket.prepare`) unchanged: JMA daily
+tables written by io_jma and CPC files written by io_cpc. The ERA5-Land files of io_era5land are read with xarray in
+the notebooks (paper/2_grid.ipynb), as any NetCDF data, and given to `hazardbasket.build_hazards`."""
 from __future__ import annotations
 
 import numpy as np
@@ -46,42 +46,3 @@ def load_cpc(paths: dict) -> tuple[pd.DatetimeIndex, dict, np.ndarray, np.ndarra
     mask2d = ok.reshape(lat2.shape)
     arrs = {v: a[:, ok] for v, a in arrs.items()}
     return t, arrs, lat2.ravel()[ok], lon2.ravel()[ok], mask2d
-
-
-def load_era5land(paths: dict):
-    """paths = {'pr', 'tmax', 'tmin', 'tmean', 'd2m', 'ssrd'} files from io_era5land.
-    Returns time index (no 29 Feb), {precip, tmax, tmin, rh, rhmin, rad: (time, cell)}, lat/lon of land
-    cells, and the 2-D land mask. rh = daily-mean RH from daily-mean T and Td; rhmin ~ RH at Tmax with
-    daily-mean Td (an approximation of the daily minimum RH)."""
-    das = {v: xr.open_dataarray(p) for v, p in paths.items()}
-    tall = pd.DatetimeIndex(das["tmax"].time.values)
-    keep_t = ~((tall.month == 2) & (tall.day == 29))
-    t = tall[keep_t]
-    ref = das["tmax"]
-    lat2, lon2 = np.meshgrid(ref.latitude.values, ref.longitude.values, indexing="ij")
-    # land = cells with data in the first year of tmax (sea is NaN in ERA5-Land)
-    ok = ~np.isnan(ref.isel(time=slice(0, 365)).values.reshape(365, -1)).all(0)
-
-    def read(da, step=366):
-        # contiguous time slabs: indexing netCDF with a date list reads (and decompresses) day by day
-        out = []
-        for i in range(0, da.sizes["time"], step):
-            a = da.isel(time=slice(i, i + step)).values
-            out.append(a[keep_t[i:i + step]].reshape(-1, a.shape[1] * a.shape[2])[:, ok].astype("float32"))
-        return np.concatenate(out)
-
-    raw = {v: read(da) for v, da in das.items()}
-    for da in das.values():
-        da.close()
-    good = np.ones(ok.sum(), bool)
-    for a in raw.values():
-        good &= np.isnan(a).mean(0) < .05
-    raw = {v: a[:, good] for v, a in raw.items()}
-    ok[ok] = good
-    arrs = {"precip": raw["pr"], "tmax": raw["tmax"], "tmin": raw["tmin"]}
-    if "d2m" in raw:
-        arrs["rh"] = rel_humidity(raw["tmean"], raw["d2m"]).astype("float32")
-        arrs["rhmin"] = rel_humidity(raw["tmax"], raw["d2m"]).astype("float32")
-    if "ssrd" in raw:
-        arrs["rad"] = raw["ssrd"]
-    return t, arrs, lat2.ravel()[ok], lon2.ravel()[ok], ok.reshape(lat2.shape)
