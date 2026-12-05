@@ -4,7 +4,10 @@ HazardBasket finds and tests relationships among daily weather hazards with the 
 recommender systems: hazards are items, a day or a short window is a basket, and a grid cell is a customer. Every
 pattern is judged against explicit references, a year-shuffle null that keeps each hazard's season and persistence,
 and climatology and persistence forecasts in unseen years. The method and its application to Japan are described in
-the GMD paper (see `CITATION.cff`); this manual explains how to use the package.
+a paper in review; this manual explains how to use the package.
+
+*Quang-Van Doan, [Atmospheric Informatics Laboratory](https://atmospheric-informatics.github.io/), [Center for Computational Sciences (CCS)](https://www.ccs.tsukuba.ac.jp/eng/),
+University of Tsukuba, Japan.*
 
 **Using your own data?** The hazards are computed automatically from a daily table, so the one thing to get right is
 that table: read it with pandas (station) or xarray (grid); Sect. 3.1 lists the three conditions and the variable names.

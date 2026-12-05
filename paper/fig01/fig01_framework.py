@@ -5,13 +5,12 @@ Writes output/fig01_framework.png (300 dpi) and .pdf.
 The hazard strip is real (Tsukuba ERA5-Land cell, 20 days from 27 June 1998, ../results/tsukuba/01_X.csv)
 and the map uses the land cells of ../results/grid/01_cells.csv; the small charts of panel (c) are schematic
 and carry no results."""
+import fig01_icons as I
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import xarray as xr
-import matplotlib.pyplot as plt
-from matplotlib.patches import FancyBboxPatch, FancyArrowPatch, Rectangle, Circle, Polygon
-
-import fig01_icons as I
+from matplotlib.patches import Circle, FancyArrowPatch, FancyBboxPatch, Polygon, Rectangle
 
 plt.rcParams.update({"font.family": "Avenir Next", "font.size": 7, "axes.linewidth": 0})
 INK, MUTED, LINE = "#1d1d1f", "#8a8a8e", "#d2d2d7"
@@ -112,7 +111,7 @@ cards = [("What occurs together?", "lift, cosine, surprise of a basket", "year-s
          ("What follows what?", "next-day model, odds ratios, rankings", "climatology and persistence", "in unseen years"),
          ("Where and when does it hold?", "every grid cell; training vs test years", "chance across the field", "field significance")]
 cw_, gap, ybot, htop = 22.6, 1.2, 4.6, 14.2
-for k_, (qq, meas, ref, ref2) in enumerate(cards):
+for k_, (qq, meas, ref, _ref2) in enumerate(cards):
     xc = 1.0 + k_ * (cw_ + gap)
     ax.add_patch(FancyBboxPatch((xc, ybot), cw_, htop, boxstyle="round,pad=0,rounding_size=1.0", fc=QBG[k_], ec="none"))
     ax.add_patch(Circle((xc + 2.0, ybot + htop - 2.0), 1.15, fc=Q[k_], ec="none"))
@@ -128,7 +127,7 @@ ax.add_patch(Circle((xc + 3.0, ym + 1.2), 1.1, fc=HCOL["WARMDAY"], ec="white", l
 ax.add_patch(Circle((xc + 3.0, ym - 1.6), 1.1, fc=HCOL["WARMNIGHT"], ec="white", lw=.6, zorder=3))
 ax.plot([xc + 3.0, xc + 3.0], [ym - 1.6, ym + 1.2], color=INK, lw=2.2, zorder=2)
 hx = np.linspace(-2.6, 2.6, 13); hy = np.exp(-hx ** 2 / 1.6)
-for i_, (a_, b_) in enumerate(zip(hx, hy)):
+for i_, (_a, b_) in enumerate(zip(hx, hy)):
     ax.add_patch(Rectangle((xc + 8.0 + i_ * .62, ym - 2.4), .5, 4.2 * b_, fc="#c7c7cc", ec="none"))
 ax.plot([xc + 19.6, xc + 19.6], [ym - 2.4, ym + 2.2], color=Q[0], lw=1.8)
 txt(xc + 11.7, ym - 3.2, "year-shuffled", ha="center", fontsize=5.4, color=MUTED)

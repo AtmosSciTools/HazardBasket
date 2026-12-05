@@ -1,10 +1,11 @@
+import warnings
+
 import numpy as np
 import pandas as pd
 import pytest
 
-from hazardbasket import (BasketRecommender, bh_fdr, declustered_events, fixed_windows, lagged,
-                         lift_matrix)
 import hazardbasket as hb
+from hazardbasket import BasketRecommender, bh_fdr, declustered_events, fixed_windows, lagged, lift_matrix
 from hazardbasket.cooccurrence import year_shuffle
 
 
@@ -95,7 +96,7 @@ def test_nanpercentile0_matches_numpy():
     x[:199, 1] = np.nan                    # one valid value
     for q in (10, 50, 90, 95):
         with np.errstate(all="ignore"):
-            import warnings; warnings.simplefilter("ignore")
+            warnings.simplefilter("ignore")
             ref = np.nanpercentile(x, q, axis=0)
         np.testing.assert_allclose(nanpercentile0(x, q), ref, equal_nan=True)
 
@@ -113,7 +114,8 @@ def test_next_day_model_rare_hazard():
 
 
 def test_onset_baselines():
-    # climatology: a hazard that always follows an onset by 2 days ranks first; persistence: yesterday's hazard ranks first
+    # climatology: a hazard that always follows an onset by 2 days ranks first;
+    # persistence: yesterday's hazard ranks first
     rng = np.random.default_rng(0); T = 730
     X = (rng.random((T, 4)) < .05).astype(float)
     on = np.where(X[:, 0] > 0)[0]; on = on[on + 2 < T]; X[on + 2, 3] = 1; X[on, 3] = 0

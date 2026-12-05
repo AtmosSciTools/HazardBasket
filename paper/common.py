@@ -1,4 +1,4 @@
-"""Shared setup of the notebooks that reproduce the GMD paper (paper/README.md: which notebook makes what).
+"""Shared setup of the notebooks that reproduce the paper (paper/README.md: which notebook makes what).
 
 Every notebook starts with `from common import *`. The notebooks are made of blocks that each correspond to one step
 of the workflow; a block starts with `RES = step("group", "NN_name")`, which sets the results folder of its group
@@ -8,27 +8,27 @@ surrogates; 4-day horizon. All formulas come from the package `hazardbasket`; th
 many grid cells at once, reduce the results, read and write them, and draw maps.
 """
 import os
+import sys
 import time
 import warnings
 from pathlib import Path
 
+import matplotlib.dates as mdates
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import xarray as xr
-import matplotlib.pyplot as plt
-import matplotlib.dates as mdates
+from IPython.display import Markdown, display
 from matplotlib import patheffects as pe
-from matplotlib.colors import TwoSlopeNorm, Normalize, LinearSegmentedColormap, ListedColormap
+from matplotlib.colors import LinearSegmentedColormap, ListedColormap, Normalize, TwoSlopeNorm
 from matplotlib.ticker import FuncFormatter, NullFormatter
 from scipy.optimize import minimize
-from scipy.stats import rankdata, false_discovery_control, spearmanr, poisson
+from scipy.stats import false_discovery_control, poisson, rankdata, spearmanr
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import roc_auc_score, roc_curve, brier_score_loss
-from IPython.display import Markdown, display
+from sklearn.metrics import brier_score_loss, roc_auc_score, roc_curve
 
 import hazardbasket as hb
 
-import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))   # the readers of the paper's inputs
 from readers import load_jma  # noqa: E402
 
@@ -293,6 +293,7 @@ def or_block_cached(path, Hb, mon, TR, TE, yr, picks):
     """Run or_cell on a block of cells and write it to `path` (.npz); a block already on disk is not recomputed, so an
     interrupted run resumes where it stopped. One thread per process (the processes already use every core)."""
     import warnings
+
     from threadpoolctl import threadpool_limits
     if os.path.exists(path):
         return path
@@ -393,7 +394,7 @@ def _labels(n_, axis):
 
 def save_data(step, **arrays):
     # write each array a later notebook needs to output/data/<NN>_<key>.csv, with dates / hazard names as labels
-    
+
     for k, v in arrays.items():
         v = np.asarray(v)
         if v.ndim == 1:

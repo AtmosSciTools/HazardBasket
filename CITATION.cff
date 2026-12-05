@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use HazardBasket, please cite the software and the GMD paper that describes it."
+message: "If you use HazardBasket, please cite it as below."
 title: "HazardBasket: discovering and testing compound and cascading weather hazards with market-basket and recommender-system methods"
 version: 1.0.0
 license: MIT
@@ -7,6 +7,21 @@ type: software
 authors:
   - family-names: Doan
     given-names: Quang-Van
-    affiliation: "University of Tsukuba"
+    affiliation: "Center for Computational Sciences, University of Tsukuba"
+    website: "https://atmospheric-informatics.github.io/"
 repository-code: "https://github.com/AtmosSciTools/HazardBasket"
-url: "https://github.com/AtmosSciTools/HazardBasket"
+url: "https://atmosscitools.github.io/HazardBasket/"
+abstract: >-
+  HazardBasket is a Python package that discovers and tests compound and cascading weather hazards with the tools
+  of market-basket analysis and recommender systems. Daily hazards, defined from calendar-day percentile thresholds,
+  are items; days or short windows are baskets. Every pattern is judged against an explicit reference: a
+  year-shuffle null that keeps each hazard's season and persistence, and climatology and persistence forecasts in
+  unseen years. The package works for weather stations and gridded data.
+keywords:
+  - compound hazards
+  - cascading hazards
+  - weather extremes
+  - market-basket analysis
+  - association rules
+  - recommender systems
+  - Python

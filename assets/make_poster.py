@@ -76,6 +76,9 @@ def clean(ax):
 
 # ================================================================== header
 fig.text(.04, 1 - fy(.35), "HazardBasket", fontsize=34, fontweight="bold", color=INK, va="top")
+fig.text(.335, 1 - fy(.43), "Quang-Van Doan", fontsize=13, fontweight="bold", color=NAVY, va="top")
+fig.text(.335, 1 - fy(.68), "Atmospheric Informatics Laboratory · CCS, University of Tsukuba", fontsize=10,
+         color=INK2, va="top")
 fig.text(.04, 1 - fy(.95), "Which weather hazards strike together, and which follow one another?",
          fontsize=15.5, color=INK, va="top")
 fig.text(.04, 1 - fy(1.27), "Daily hazards are items, days are baskets: market-basket analysis finds the patterns, "

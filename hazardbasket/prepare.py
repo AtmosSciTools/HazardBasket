@@ -9,7 +9,19 @@ import pandas as pd
 
 
 def rel_humidity(t: np.ndarray, td: np.ndarray) -> np.ndarray:
-    """Relative humidity (%) from temperature and dewpoint (degC), Magnus formula (Alduchov & Eskridge 1996)."""
+    """Relative humidity from temperature and dew point (Magnus formula, Alduchov and Eskridge 1996).
+
+    Parameters
+    ----------
+    t : array_like
+        Air temperature (°C).
+    td : array_like
+        Dew-point temperature (°C), same shape as `t`.
+
+    Returns
+    -------
+    ndarray
+        Relative humidity (%)."""
     return 100 * np.exp(17.625 * td / (243.04 + td) - 17.625 * t / (243.04 + t))
 
 
@@ -19,5 +31,15 @@ def _doy365(t):
 
 
 def doy365(t: pd.DatetimeIndex) -> np.ndarray:
-    """Calendar day 1–365 with 29 February removed (1 March is always day 60)."""
+    """Calendar day 1–365 with 29 February removed (1 March is always day 60).
+
+    Parameters
+    ----------
+    t : pandas.DatetimeIndex
+        Dates.
+
+    Returns
+    -------
+    ndarray of int
+        Calendar day of each date; 29 February gets the number of 28 February."""
     return _doy365(t)

@@ -1,4 +1,4 @@
-"""Shared figure style for the HazardBasket v1.0 GMD paper (imported by every notebook).
+"""Shared figure style for the HazardBasket v1.0 paper (imported by every notebook).
 
 White background, 8-9 pt text, one categorical order (validated for colour-vision deficiency),
 one diverging and one sequential map. Identity is never colour-only: lines carry markers and
@@ -7,9 +7,9 @@ direct labels.
 import os
 import struct
 
-import numpy as np
 import matplotlib as mpl
 import matplotlib.pyplot as plt
+import numpy as np
 from matplotlib.colors import LinearSegmentedColormap
 
 INK, INK2, MUTED, GRID, PANEL = "#0b0b0b", "#52514e", "#8a8984", "#e6e5e1", "#f4f3f0"
@@ -71,7 +71,7 @@ def use():
 
 
 def panel_label(ax, s, x=-0.02, y=1.02):
-    """(a), (b), ... in the GMD style, top-left outside the axes."""
+    """Panel labels (a), (b), ... at the top left, outside the axes."""
     ax.text(x, y, f"({s})", transform=ax.transAxes, fontsize=9, fontweight="bold", va="bottom", ha="right")
 
 

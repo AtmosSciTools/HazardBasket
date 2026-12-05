@@ -8,19 +8,18 @@ Every element is a native shape or text box, grouped by panel so it can be moved
 Coordinates follow the matplotlib script: x 0-72, y 0-46 (y up), 1 unit = 0.1 inch."""
 import io
 
+import fig01_icons as I
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import xarray as xr
-import matplotlib.pyplot as plt
 from lxml import etree
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE
-from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
+from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.oxml.ns import qn
 from pptx.util import Emu, Pt
-
-import fig01_icons as I
 
 FONT, FONT_DEMI = "Avenir Next", "Avenir Next Demi Bold"
 INK, MUTED, LINE = "1d1d1f", "8a8a8e", "d2d2d7"

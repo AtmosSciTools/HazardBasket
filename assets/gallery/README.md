@@ -16,7 +16,7 @@ The steps of [`tests/end_to_end_tsukuba.ipynb`](../../tests/end_to_end_tsukuba.i
 
 ## The paper
 
-The figures of the GMD paper, made by the notebooks of [`paper/`](../../paper/) from ERA5-Land over Japan
+The figures of the paper, made by the notebooks of [`paper/`](../../paper/) from ERA5-Land over Japan
 (1981–2020) and the ten-city station checks.
 
 |   |   |   |

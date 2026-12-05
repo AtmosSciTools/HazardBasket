@@ -1,4 +1,9 @@
-"""Download daily observations from the JMA 'etrn' historical tables (staffed stations, daily_s1)."""
+"""Download daily observations from the JMA 'etrn' historical tables (staffed stations, daily_s1).
+
+    python tools/io_jma.py 40:47646 1981 2020 --out data/jma_kansho/47646.csv   # one station (prec_no:block_no)
+    python tools/io_jma.py stations                                           # the list of staffed stations
+    python tools/io_jma.py kansho 1981 2020                                   # every staffed station
+"""
 from __future__ import annotations
 
 import io
@@ -109,7 +114,8 @@ def fetch_station_cached(prec: int, block: int, y0: int, y1: int, out_dir: str |
                 continue
             frames = [d for m in range(1, 13) if (d := _safe_month(prec, block, y, m, s)) is not None
                       and not time.sleep(pause)]
-            (pd.concat(frames) if frames else pd.DataFrame(columns=list(COLS.values())[1:] + ["date"])).to_csv(f, index=False)
+            empty = pd.DataFrame(columns=list(COLS.values())[1:] + ["date"])
+            (pd.concat(frames) if frames else empty).to_csv(f, index=False)
     parts = [pd.read_csv(f) for f in sorted(cache.glob("*.csv"))]
     df = pd.concat([p for p in parts if len(p)]).set_index("date").sort_index()
     out = out_dir / f"{block}.csv"; df.to_csv(out)
@@ -138,6 +144,10 @@ def fetch_kansho(y0: int, y1: int, out_dir: str | Path = "data/jma_kansho", work
 
 if __name__ == "__main__":
     import sys
+    if len(sys.argv) > 1 and sys.argv[1] == "stations":                 # the list of staffed stations, with coordinates
+        out = Path(sys.argv[2] if len(sys.argv) > 2 else "data/jma_kansho/stations.csv")
+        out.parent.mkdir(parents=True, exist_ok=True); list_kansho().to_csv(out, index=False)
+        print("wrote", out); sys.exit()
     if len(sys.argv) > 1 and sys.argv[1] == "kansho":
         fetch_kansho(int(sys.argv[2]), int(sys.argv[3]))
         sys.exit()

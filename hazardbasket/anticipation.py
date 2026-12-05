@@ -5,15 +5,46 @@ from __future__ import annotations
 import numpy as np
 from sklearn.linear_model import LogisticRegression
 
+
 class BasketRecommender:
-    """Fit on a basket x hazard 0/1 matrix; score candidate hazards given observed ones."""
+    """Recommender of hazards from baskets: scores the hazards that may join the hazards seen.
+
+    Parameters
+    ----------
+    min_items : int, default 2
+        Baskets with fewer hazards are left out of the fit.
+
+    Attributes
+    ----------
+    pop_ : ndarray, shape (hazard,)
+        Share of the baskets with each hazard (popularity).
+    cond_ : ndarray, shape (hazard, hazard)
+        P(j | i), association-rule confidence.
+    cos_ : ndarray, shape (hazard, hazard)
+        Item–item cosine.
+
+    Examples
+    --------
+    >>> rec = BasketRecommender().fit(B_train)
+    >>> rec.rank([names.index("HEAVYRAIN")], "cf")[:3]          # the three hazards most likely to join"""
 
     def __init__(self, min_items: int = 2):
         self.min_items = min_items
 
     def fit(self, B: np.ndarray, months: np.ndarray | None = None):
-        """Learn popularity, co-occurrence, P(j | i) and item cosine from the baskets B (basket × hazard 0/1)
-        that hold at least `min_items` hazards. `months` is not used."""
+        """Learn popularity, co-occurrence, P(j | i) and item cosine from the baskets.
+
+        Parameters
+        ----------
+        B : ndarray, shape (basket, hazard)
+            0/1 baskets.
+        months : ndarray, optional
+            Not used.
+
+        Returns
+        -------
+        BasketRecommender
+            The fitted recommender."""
         B = np.asarray(B, float)
         B = B[B.sum(1) >= self.min_items]
         self.n = B.shape[1]
@@ -27,8 +58,20 @@ class BasketRecommender:
         return self
 
     def scores(self, given, method: str = "cf") -> np.ndarray:
-        """Score of every hazard given the hazards `given` (indices): 'cf' sum of item cosines, 'arm' mean of
-        P(j | i), 'popularity' training frequency. Hazards in `given` get -inf."""
+        """Score of every hazard given the hazards seen.
+
+        Parameters
+        ----------
+        given : int or list of int
+            Indices of the hazards seen.
+        method : {'cf', 'arm', 'popularity'}, default 'cf'
+            'cf': sum of the item cosines with the hazards seen; 'arm': mean of P(j | i) over them; 'popularity': the
+            training frequency.
+
+        Returns
+        -------
+        ndarray, shape (hazard,)
+            Higher is more likely; the hazards seen get -inf."""
         given = np.atleast_1d(np.asarray(given, int))
         if method == "popularity":
             s = self.pop_.copy()
@@ -42,13 +85,39 @@ class BasketRecommender:
         return s
 
     def rank(self, given, method: str = "cf") -> np.ndarray:
-        """Indices of the hazards not in `given`, best first (see `scores`)."""
+        """The hazards not seen, best first.
+
+        Parameters
+        ----------
+        given : int or list of int
+            Indices of the hazards seen.
+        method : {'cf', 'arm', 'popularity'}, default 'cf'
+            See `scores`.
+
+        Returns
+        -------
+        ndarray of int
+            Hazard indices in decreasing score."""
         s = self.scores(given, method)
         return np.array([j for j in np.argsort(-s) if np.isfinite(s[j])])
 
     def surprise(self, basket: np.ndarray, min_items: int = 3) -> float:
-        """Mean over hazards h in the basket of -log P(h | other hazards) (ARM, smoothed).
-        High = an unusual combination given the training history."""
+        """Surprise of a basket: how unusual its combination is, given the training baskets.
+
+        The mean over the hazards h of the basket of −log P(h | the other hazards), with P from the smoothed confidence
+        (n_ih + 0.5) / (n_i + 1).
+
+        Parameters
+        ----------
+        basket : array_like, shape (hazard,)
+            0/1 basket.
+        min_items : int, default 3
+            Baskets with fewer hazards get NaN.
+
+        Returns
+        -------
+        float
+            Higher is more unusual."""
         on = np.where(np.asarray(basket) > 0)[0]
         if len(on) < min_items:
             return np.nan
@@ -58,8 +127,25 @@ class BasketRecommender:
 
 def design(X: np.ndarray, months: np.ndarray, lags: int = 3, use_items: bool = True,
            own_only: int | None = None) -> np.ndarray:
-    """Features at day t: month one-hot + hazards on t, t-1, ..., t-lags+1.
-    own_only=j keeps only hazard j's own lags (persistence baseline)."""
+    """Features of the next-day model at day t: the month and the hazards of the last days.
+
+    Parameters
+    ----------
+    X : ndarray, shape (time, hazard)
+        0/1 daily hazards.
+    months : ndarray of int, shape (time,)
+        Month (1–12) of each day.
+    lags : int, default 3
+        Hazards on days t, t-1, ..., t-lags+1.
+    use_items : bool, default True
+        False keeps the month only (climatology).
+    own_only : int, optional
+        Keep only the lags of this hazard (persistence).
+
+    Returns
+    -------
+    ndarray, shape (time, 12 + lags × hazards)
+        Month one-hot, then the lagged hazards."""
     cols = [np.eye(12)[months - 1]]
     if use_items:
         for l in range(lags):
@@ -69,7 +155,16 @@ def design(X: np.ndarray, months: np.ndarray, lags: int = 3, use_items: bool = T
 
 
 class NextDayModel:
-    """One logistic model per hazard: P(hazard_j on t+1 | features at t)."""
+    """Next-day model: one logistic regression per hazard, P(hazard j on day t+1 | features at t).
+
+    Parameters
+    ----------
+    lags : int, default 3
+        Days of hazards in the features (see `design`).
+    C : float, default 1
+        Inverse L2 penalty of the logistic regressions.
+    mode : {'full', 'persistence', 'climatology'}, default 'full'
+        Features: all hazards of the last days and the month; the hazard's own lags and the month; the month only."""
 
     def __init__(self, lags: int = 3, C: float = 1.0, mode: str = "full"):
         assert mode in ("climatology", "persistence", "full")
@@ -83,9 +178,25 @@ class NextDayModel:
         return design(X, months, self.lags)
 
     def fit(self, X, months, train_mask):
-        """tol = 1e-8: scikit-learn's default (1e-4) stops lbfgs early, which shifts probabilities by up to 0.02.
-        A hazard that never (or always) occurs in the training days gets a constant probability equal to its
-        training frequency, so that rare hazards at high thresholds or in dry climates do not stop the fit."""
+        """Fit one logistic regression per hazard on the training days.
+
+        A hazard that never (or always) occurs on the training days gets a constant probability equal to its training
+        frequency, so that rare hazards do not stop the fit. ``tol = 1e-8``: scikit-learn's default (1e-4) stops lbfgs
+        early, which shifts the probabilities by up to 0.02.
+
+        Parameters
+        ----------
+        X : ndarray, shape (time, hazard)
+            0/1 daily hazards.
+        months : ndarray of int, shape (time,)
+            Month of each day.
+        train_mask : ndarray of bool, shape (time,)
+            Training days; a sample is used when both day t and day t+1 are training days.
+
+        Returns
+        -------
+        NextDayModel
+            The fitted model."""
         X = np.asarray(X); Y = np.roll(X, -1, axis=0)
         ok = train_mask & np.roll(train_mask, -1)       # the target day must be a training day too
         ok[:self.lags] = False; ok[-1] = False
@@ -95,20 +206,53 @@ class NextDayModel:
             if np.unique(y).size < 2:
                 self.models_.append(float(y.mean()) if y.size else 0.0)
             else:
-                self.models_.append(LogisticRegression(max_iter=3000, C=self.C, tol=1e-8).fit(self._F(X, months, j)[ok], y))
+                lr = LogisticRegression(max_iter=3000, C=self.C, tol=1e-8)
+                self.models_.append(lr.fit(self._F(X, months, j)[ok], y))
         return self
 
     def predict_proba(self, X, months) -> np.ndarray:
-        """P[t, j] = probability of hazard j on day t+1."""
+        """Probability of each hazard on the next day.
+
+        Parameters
+        ----------
+        X : ndarray, shape (time, hazard)
+            0/1 daily hazards.
+        months : ndarray of int, shape (time,)
+            Month of each day.
+
+        Returns
+        -------
+        ndarray, shape (time, hazard)
+            P[t, j] = probability of hazard j on day t+1."""
         X = np.asarray(X)
-        return np.column_stack([np.full(len(X), m) if isinstance(m, float) else m.predict_proba(self._F(X, months, j))[:, 1]
+        return np.column_stack([np.full(len(X), m) if isinstance(m, float)
+                                else m.predict_proba(self._F(X, months, j))[:, 1]
                                 for j, m in enumerate(self.models_)])
 
 
 def odds_ratio_matrix(X: np.ndarray, months: np.ndarray, train_mask: np.ndarray, C: float = 1e4) -> np.ndarray:
-    """OR[i, j] = multiplicative change in odds of hazard j tomorrow when hazard i occurs today,
-    controlling for month and the other hazards today. Fitted essentially without penalty (C = 1e4) so that the
-    odds ratios are interpretable; the prediction model (NextDayModel) keeps C = 1."""
+    """Odds ratios of tomorrow's hazards given today's, adjusted for the month and the other hazards.
+
+    OR[i, j] is the multiplicative change in the odds of hazard j tomorrow when hazard i occurs today. The regressions
+    are fitted almost without penalty (C = 1e4) so that the odds ratios can be read; the prediction model
+    (`NextDayModel`) keeps C = 1.
+
+    Parameters
+    ----------
+    X : ndarray, shape (time, hazard)
+        0/1 daily hazards.
+    months : ndarray of int, shape (time,)
+        Month of each day.
+    train_mask : ndarray of bool, shape (time,)
+        Training days.
+    C : float, default 1e4
+        Inverse L2 penalty.
+
+    Returns
+    -------
+    ndarray, shape (hazard, hazard)
+        Rows: today; columns: tomorrow. A column is NaN when its hazard never (or always) occurs on the training
+        days."""
     n = X.shape[1]
     F = np.hstack([np.eye(12)[months - 1], X])
     Y = np.roll(X, -1, axis=0)

@@ -62,7 +62,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-ROOT = Path(__file__).absolute().parents[1]   # the folder that holds the package (not resolved: the project root keeps a link to it)
+# the folder that holds the package (not resolved: the project root keeps a link to it)
+ROOT = Path(__file__).absolute().parents[1]
 DATA = Path(os.environ.get("JMA_DATA", ROOT / "data"))
 STORE = Path(os.environ.get("JMA_STORE", DATA / "jma_store"))
 RAW_HOURLY = DATA / "jma_hourly" / "raw"
@@ -464,7 +465,8 @@ def build(only=None, workers: int = 6, incremental: bool = False) -> None:
     files = raw_file_table(workers, pd.read_csv(old_files) if incremental and old_files.exists() else None)
     files.to_csv(meta / "raw_files.csv", index=False)
     import pyarrow
-    man = {"version": VERSION, "built": pd.Timestamp.now().isoformat(timespec="seconds"), "mode": "update" if incremental else "full",
+    man = {"version": VERSION, "built": pd.Timestamp.now().isoformat(timespec="seconds"),
+           "mode": "update" if incremental else "full",
            "pandas": pd.__version__, "pyarrow": pyarrow.__version__, "stations": int(len(summ)),
            "hourly_files": len(list((STORE / "hourly").glob("*.parquet"))),
            "daily_files": len(list((STORE / "daily").glob("*.parquet"))),

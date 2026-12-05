@@ -203,12 +203,52 @@ class Runner:
 # ---------------------------------------------------------------- docstring to HTML
 def inline(s: str) -> str:
     s = html.escape(s)
-    return re.sub(r"`([^`]+)`", r"<code>\1</code>", s)
+    return re.sub(r"``([^`]+)``|`([^`]+)`", lambda m: f"<code>{m.group(1) or m.group(2)}</code>", s)
+
+
+SECTIONS = ("Parameters", "Returns", "Attributes", "Raises", "Warns", "See Also", "Examples")
+
+
+def split_sections(doc: str):
+    """numpydoc docstring -> (free text, [(section title, lines)])."""
+    lines = doc.split("\n"); cuts = []
+    for i in range(len(lines) - 1):
+        if lines[i].strip() in SECTIONS and set(lines[i + 1].strip()) == {"-"}:
+            cuts.append(i)
+    if not cuts:
+        return doc, []
+    secs = [(lines[c].strip(), lines[c + 2:(cuts[k + 1] if k + 1 < len(cuts) else len(lines))]) for k, c in enumerate(cuts)]
+    return "\n".join(lines[:cuts[0]]), secs
+
+
+def section_html(title: str, lines: list) -> str:
+    """A numpydoc section as a definition list: 'name : type' terms, indented descriptions."""
+    if title == "Examples":
+        code = "\n".join(l[4:] if l.startswith(">>> ") or l.startswith("... ") else l for l in lines).strip()
+        return f"<div class='dsec'><h4>{title}</h4><pre class='plain'>{html.escape(code)}</pre></div>"
+    entries = []
+    for l in lines:
+        if not l.strip():
+            continue
+        if not l.startswith(" "):
+            entries.append([l.strip(), []])
+        elif entries:
+            entries[-1][1].append(l[4:] if l.startswith("    ") else l.strip())
+    rows = []
+    for term, body in entries:
+        name, _, typ = term.partition(" : ")
+        t = (f"<code class='pname'>{html.escape(name)}</code>" + (f" <span class='ptype'>{inline(typ)}</span>" if typ else "")
+             if (typ or title in ("Parameters", "Attributes")) else f"<span class='ptype'>{inline(term)}</span>")
+        rows.append(f"<dt>{t}</dt><dd>{doc_html(chr(10).join(body)) if body else ''}</dd>")
+    return f"<div class='dsec'><h4>{title}</h4><dl>{''.join(rows)}</dl></div>"
 
 
 def doc_html(doc: str) -> str:
     if not doc:
         return ""
+    free, secs = split_sections(doc)
+    if secs:
+        return doc_html(free) + "".join(section_html(t, ls) for t, ls in secs)
     out, para, items, pre = [], [], [], []
 
     def flush():
@@ -497,6 +537,13 @@ article.api{margin:26px 0 10px;border:1px solid var(--line);border-radius:12px;o
 border-radius:5px;padding:2px 7px;margin-top:2px;white-space:nowrap}
 .fn{font-weight:700}.pn{color:var(--fg)}.ty{color:var(--fg3)}.dv{color:var(--nu)}
 a.src{font-size:12px;color:var(--fg3);white-space:nowrap;margin-top:2px}
+.dsec{margin:14px 0 6px}.dsec h4{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--fg3);
+margin:0 0 6px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.dsec dl{margin:0;display:grid;grid-template-columns:minmax(120px,max-content) 1fr;gap:4px 16px}
+.dsec dt{padding:3px 0}.dsec dd{margin:0;padding:3px 0}.dsec dd p{margin:0 0 4px}.dsec dd ul{margin:2px 0}
+.pname{font-weight:700;background:none!important;padding:0!important}.ptype{color:var(--fg3);font-size:13px}
+.ptype code{background:none!important;padding:0!important;color:var(--fg3)}
+@media (max-width:600px){.dsec dl{grid-template-columns:1fr}.dsec dd{padding:0 0 6px 12px}}
 .doc{padding:4px 18px 14px}.doc p{margin:10px 0}.doc ul{margin:8px 0;padding-left:22px}.doc li{margin:4px 0}
 pre.plain{background:var(--codebg);padding:10px 12px;border-radius:8px;overflow:auto}
 .meth{margin:14px 0 4px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
@@ -530,6 +577,8 @@ display:block;overflow-x:auto}
 .md th,.md td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
 .md th{font-size:12px;color:var(--fg3);text-transform:uppercase;letter-spacing:.05em}
 .md blockquote{border-left:3px solid var(--acc);background:var(--acc2);margin:14px 0;padding:6px 14px;border-radius:0 8px 8px 0}
+.by{font-size:15px;color:var(--fg2);margin:0 0 12px}.fauthor{font-size:14px;color:var(--fg2);margin-bottom:6px}
+.top a.lab{font-size:13px}
 footer{margin-top:60px;color:var(--fg3);font-size:13px;border-top:1px solid var(--line);padding-top:16px}
 #menu{display:none;border:1px solid var(--line);background:var(--bg2);color:var(--fg2);border-radius:8px;padding:5px 9px}
 @media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}nav.side{display:none;position:fixed;top:56px;left:0;right:0;
@@ -578,6 +627,7 @@ TEMPLATE = """<!doctype html>
 <a data-t="api" href="#api">API reference</a></nav><span class="sp"></span>
 <input id="q" type="search" placeholder="Search functions  ( / )" aria-label="Search functions">
 <button id="theme" aria-label="Light or dark">◐</button>
+<a class="gh lab" href="https://atmospheric-informatics.github.io/">Atmospheric Informatics Lab · CCS, University of Tsukuba ↗</a>
 <a class="gh" href="https://github.com/AtmosSciTools/HazardBasket">GitHub ↗</a></header>
 <div class="wrap">
 <nav class="side">
@@ -597,6 +647,8 @@ TEMPLATE = """<!doctype html>
 <div class="tab" data-t="api" id="api">
 <div class="hero">
 <h1>HazardBasket API reference</h1>
+<p class="by">by <a href="https://atmospheric-informatics.github.io/">Quang-Van Doan</a> · <a href="https://atmospheric-informatics.github.io/">Atmospheric Informatics Laboratory</a> ·
+<a href="https://www.ccs.tsukuba.ac.jp/eng/">Center for Computational Sciences (CCS)</a>, University of Tsukuba</p>
 <p>Market-basket and recommender-system tools for compound and cascading weather hazards: daily hazards are items,
 days or short windows are baskets, and every pattern is judged against an explicit reference.</p>
 <p>Every function below is called as <code>hb.name</code> after <code>import hazardbasket as hb</code>. The examples
@@ -646,7 +698,9 @@ missing gives none, and a warning names the hazards left out. Colours mark the g
 {body}
 
 </div>
-<footer>HazardBasket {version} · MIT licence · built from README.md, MANUAL.md and the docstrings of the package by
+<footer><div class="fauthor">Developed by <b>Quang-Van Doan</b>, <a href="https://atmospheric-informatics.github.io/">Atmospheric Informatics
+Laboratory</a>, <a href="https://www.ccs.tsukuba.ac.jp/eng/">Center for Computational Sciences (CCS)</a>, University of Tsukuba, Japan.</div>
+HazardBasket {version} · MIT licence · built from README.md, MANUAL.md and the docstrings of the package by
 <code>docs/make_docs.py</code>.</footer>
 </main></div>
 <script>{js}</script>

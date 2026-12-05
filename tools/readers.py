@@ -7,8 +7,6 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 
-from hazardbasket.prepare import rel_humidity
-
 
 def load_jma(path) -> pd.DataFrame:
     """Read a CSV written by io_jma and drop 29 Feb.

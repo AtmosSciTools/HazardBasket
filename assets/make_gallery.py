@@ -69,7 +69,7 @@ def grid(cells, ncol=3):
 
 GAL.mkdir(parents=True, exist_ok=True)
 nb_cells = []
-for k, (f, cap) in enumerate(STEPS, 1):
+for f, cap in STEPS:
     if (NOTEBOOK / f).exists():
         t = thumb(NOTEBOOK / f, "nb_" + f)
         nb_cells.append(f'<a href="../../tests/end_to_end_tsukuba.ipynb"><img src="{t}" width="100%"></a><br>'
@@ -94,7 +94,7 @@ The steps of [`tests/end_to_end_tsukuba.ipynb`](../../tests/end_to_end_tsukuba.i
 
 ## The paper
 
-The figures of the GMD paper, made by the notebooks of [`paper/`](../../paper/) from ERA5-Land over Japan
+The figures of the paper, made by the notebooks of [`paper/`](../../paper/) from ERA5-Land over Japan
 (1981–2020) and the ten-city station checks.
 
 {grid(paper_cells)}

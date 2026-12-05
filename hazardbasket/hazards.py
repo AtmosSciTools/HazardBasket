@@ -19,7 +19,8 @@ from .prepare import _doy365
 
 # variable -> its hazards, in the order of the builder's output (the paper's eight first)
 HAZARDS_OF = [("tmax", ["WARMDAY"]), ("tmin", ["WARMNIGHT", "COLDNIGHT"]), ("precip", ["HEAVYRAIN", "WET5", "DRY30"]),
-              ("rh", ["HUMID"]), ("rhmin", ["DRYAIR"]), ("rad", ["LOWSUN"]), ("pr1h", ["INTENSE1H"]), ("gust", ["GUST"])]
+              ("rh", ["HUMID"]), ("rhmin", ["DRYAIR"]), ("rad", ["LOWSUN"]), ("pr1h", ["INTENSE1H"]),
+              ("gust", ["GUST"])]
 ORDER = [h for _, hs in HAZARDS_OF for h in hs]             # every hazard the builder can make
 GROUP = {"WARMDAY": "heat", "WARMNIGHT": "heat", "COLDNIGHT": "cold", "HEAVYRAIN": "storm", "WET5": "storm",
          "DRY30": "dry", "HUMID": "storm", "DRYAIR": "dry", "LOWSUN": "storm", "INTENSE1H": "storm", "GUST": "storm"}
@@ -27,8 +28,23 @@ GROUP = {"WARMDAY": "heat", "WARMNIGHT": "heat", "COLDNIGHT": "cold", "HEAVYRAIN
 
 @dataclass
 class Thresholds:
-    """Percentile levels. `upper` is used for 'high' hazards, `lower` = 100 - upper for 'low' ones,
-    `rain` for wet-day precipitation and `gust` for wind."""
+    """Percentile levels and base period of the hazard thresholds.
+
+    Attributes
+    ----------
+    upper : float, default 90
+        Percentile for the 'high' hazards (WARMDAY, WARMNIGHT, HUMID); the 'low' ones (COLDNIGHT, DRY30, DRYAIR,
+        LOWSUN) use `lower` = 100 - `upper`.
+    rain : float, default 95
+        Percentile of the wet days (≥ 1 mm) for HEAVYRAIN and INTENSE1H, and of the 5-day sums for WET5.
+    gust : float, default 95
+        Percentile for GUST.
+    base : tuple of int, default (1981, 2010)
+        First and last year of the base period; the years must lie in the data.
+    window : int, default 15
+        Half-width (days) of the calendar-day window that pools the base-period values.
+    dry_days : int, default 30
+        Length (days) of the trailing sum of DRY30."""
     upper: float = 90.0
     rain: float = 95.0
     gust: float = 95.0
@@ -43,7 +59,25 @@ class Thresholds:
 
 def seasonal_threshold(x: np.ndarray, doy: np.ndarray, in_base: np.ndarray,
                        q: float, window: int) -> np.ndarray:
-    """Calendar-day percentile from a +-window day pool over the base period, mapped back to each day."""
+    """Calendar-day percentile threshold of one series, mapped back to each day.
+
+    Parameters
+    ----------
+    x : ndarray, shape (time,)
+        Daily values.
+    doy : ndarray of int, shape (time,)
+        Calendar day of each value, from `doy365`.
+    in_base : ndarray of bool, shape (time,)
+        Days of the base period.
+    q : float
+        Percentile (0–100).
+    window : int
+        Half-width of the pool: the base-period values within ± `window` calendar days.
+
+    Returns
+    -------
+    ndarray, shape (time,)
+        Threshold of the calendar day of each value (NaN where the pool is empty)."""
     thr = np.full(366, np.nan)
     for d in range(1, 366):
         dist = np.minimum(abs(doy - d), 365 - abs(doy - d))
@@ -99,8 +133,15 @@ def _names(names):
 
 
 def use_legacy_names(on: bool = True) -> None:
-    """Use the names of versions before 1.0 (HOT, COLD) instead of WARMDAY, COLDNIGHT in ORDER, GRID_ORDER, GROUP,
-    GRID_GROUP and the output of build_hazards and available_items. Affects the whole process."""
+    """Switch to the hazard names of versions before 1.0 (HOT, COLD instead of WARMDAY, COLDNIGHT).
+
+    Changes ORDER, GRID_ORDER, GROUP, GRID_GROUP and the output of `build_hazards` and `available_items` for the whole
+    process.
+
+    Parameters
+    ----------
+    on : bool, default True
+        True for the old names, False to go back to the names of version 1.0."""
     global _LEGACY
     if on == _LEGACY:
         return
@@ -113,14 +154,36 @@ def use_legacy_names(on: bool = True) -> None:
 
 
 def available_items(arrs) -> list[str]:
-    """Hazards that `build_hazards` makes from the variables in `arrs` (a dictionary or a list of variable names),
-    in the order of its output."""
+    """Hazards that `build_hazards` makes from the given variables, in the order of its output.
+
+    Parameters
+    ----------
+    arrs : dict or list of str
+        Variables of the builder (keys of a dictionary, or names): precip, tmax, tmin, rh, rhmin, rad, pr1h, gust.
+
+    Returns
+    -------
+    list of str
+        Hazard names."""
     return _names([h for v, hs in HAZARDS_OF if v in arrs for h in hs])
 
 
 def nanpercentile0(x: np.ndarray, q: float) -> np.ndarray:
-    """np.nanpercentile(x, q, axis=0) (linear interpolation), vectorised: much faster than numpy's
-    per-column fallback when NaNs are present. Columns without valid values give NaN."""
+    """Percentile along axis 0, ignoring NaN, as ``np.nanpercentile(x, q, axis=0)``, vectorised.
+
+    Much faster than NumPy's per-column fallback when NaN are present; linear interpolation.
+
+    Parameters
+    ----------
+    x : ndarray, shape (n, m)
+        Values; NaN are ignored.
+    q : float
+        Percentile (0–100).
+
+    Returns
+    -------
+    ndarray, shape (m,)
+        Percentile of each column; NaN for a column without valid values."""
     xs = np.sort(x, axis=0)                                   # NaNs go to the end
     n = (~np.isnan(x)).sum(0)
     pos = np.clip((n - 1) * q / 100.0, 0, None)
@@ -133,7 +196,25 @@ def nanpercentile0(x: np.ndarray, q: float) -> np.ndarray:
 
 def seasonal_threshold_grid(x: np.ndarray, doy: np.ndarray, base: np.ndarray, q: float,
                             window: int = 15) -> np.ndarray:
-    """(time, cell) -> (time, cell) calendar-day percentile thresholds from the base period."""
+    """Calendar-day percentile thresholds of every cell of a grid.
+
+    Parameters
+    ----------
+    x : ndarray, shape (time, cell)
+        Daily values.
+    doy : ndarray of int, shape (time,)
+        Calendar day of each day, from `doy365`.
+    base : ndarray of bool, shape (time,)
+        Days of the base period.
+    q : float
+        Percentile (0–100).
+    window : int, default 15
+        Half-width of the pool of calendar days.
+
+    Returns
+    -------
+    ndarray, shape (time, cell)
+        Threshold of each day and cell, in the precision of `x`."""
     # thresholds keep the precision of the input, so that ties (value == threshold) compare as in the station builder
     thr = np.full((366, x.shape[1]), np.nan, dtype=x.dtype if x.dtype.kind == "f" else "float64")
     for d in range(1, 366):
@@ -157,7 +238,24 @@ def _rolling_sum(x: np.ndarray, n: int, max_missing: float = .2) -> np.ndarray:
 
 
 def rolling_sum(x: np.ndarray, n: int, max_missing: float = .2) -> np.ndarray:
-    """Public name of the trailing n-day sum with gap handling used for WET5 and DRY30 (see `_rolling_sum`)."""
+    """Trailing n-day sum with a rule for missing days (used for WET5 and DRY30).
+
+    A window with more than `max_missing` of its days missing is NaN; otherwise the sum of the available days is
+    scaled to n days, so that gaps do not look like dry spells.
+
+    Parameters
+    ----------
+    x : ndarray, shape (time, cell)
+        Daily values, NaN where missing.
+    n : int
+        Window length (days); the sum on day t covers days t-n+1 to t.
+    max_missing : float, default 0.2
+        Largest share of missing days in a window.
+
+    Returns
+    -------
+    ndarray, shape (time, cell)
+        The sums; the first n-1 days are NaN."""
     return _rolling_sum(x, n, max_missing)
 
 
@@ -220,22 +318,46 @@ def build_hazards(data, th: Thresholds | None = None, *, time=None, base_mask: n
     """The hazards of a station or a grid, from whatever variables the data hold.
 
     Read the data with pandas or xarray and give them here; this function does the standard preparation (29 February
-    dropped, variables found by name, empty grid cells skipped) and builds the hazards.
+    dropped, variables found by name, empty grid cells skipped) and builds the hazards. Each variable gives its hazards:
+    tmax → WARMDAY; tmin → WARMNIGHT, COLDNIGHT; pr → HEAVYRAIN, WET5, DRY30; rh → HUMID; rhmin → DRYAIR; sun → LOWSUN;
+    pr1h → INTENSE1H; gust → GUST. A missing variable, or one that holds only NaN, gives none.
 
-    * Station: a pandas DataFrame with one row per day, indexed by date, with any of the columns
-      `tmax, tmin, pr, rh, rhmin, sun, pr1h, gust` (`precip` and `rad` are accepted for `pr` and `sun`).
-      Returns a day × hazard 0/1 DataFrame.
-    * Grid: an xarray Dataset with a `time` dimension and any spatial dimensions (e.g. lat, lon), whose variables have
-      the same names. Returns an xarray DataArray (time, <spatial dims>, hazard) of 0/1 (int8); cells without data
-      are 0. `H.stack(cell=("lat", "lon")).transpose("time", "cell", "hazard").values` gives the (time, cell, hazard)
-      array of the per-cell functions.
-    * Arrays: a dictionary of (time, cell) arrays with keys among `precip, tmax, tmin, rh, rhmin, rad, pr1h, gust`,
-      and `time=` its dates (without 29 February). Returns a (time, cell, hazard) bool array.
+    Parameters
+    ----------
+    data : pandas.DataFrame, xarray.Dataset or dict
+        * Station: a DataFrame with one row per day, indexed by date, with any of the columns
+          `tmax, tmin, pr, rh, rhmin, sun, pr1h, gust` (`precip` and `rad` are accepted for `pr` and `sun`).
+        * Grid: a Dataset with a `time` dimension and any spatial dimensions (e.g. lat, lon), whose variables have the
+          same names.
+        * Arrays: a dictionary of (time, cell) arrays with keys among `precip, tmax, tmin, rh, rhmin, rad, pr1h, gust`;
+          give their dates with `time`.
+        Precipitation in mm (a wet day has pr ≥ 1).
+    th : Thresholds, optional
+        Percentile levels and base years; default ``Thresholds()`` (base 1981–2010).
+    time : array_like of datetime, optional
+        Dates of the arrays (without 29 February); needed for a dictionary only.
+    base_mask : ndarray of bool, optional
+        Days of the base period, instead of the base years of `th`.
 
-    Precipitation must be in mm (a wet day has pr >= 1). Each variable gives its hazards (module docstring); a missing
-    variable, or one that holds only NaN, gives none, and the hazards left out are named in a warning. The thresholds
-    come from the base years of `th` (default 1981–2010), which must lie in the data, or from the days where
-    `base_mask` is True. The hazards are in the order of `available_items`."""
+    Returns
+    -------
+    pandas.DataFrame, xarray.DataArray or ndarray
+        * Station: a day × hazard 0/1 DataFrame.
+        * Grid: a DataArray (time, <spatial dims>, hazard) of 0/1 (int8); cells without data are 0.
+          ``H.stack(cell=("lat", "lon")).transpose("time", "cell", "hazard").values`` gives the (time, cell, hazard)
+          array of the per-cell functions.
+        * Arrays: a (time, cell, hazard) bool array.
+        The hazards are in the order of `available_items`.
+
+    Raises
+    ------
+    ValueError
+        If no variable has a known name, or if no base year lies in the data.
+
+    Warns
+    -----
+    UserWarning
+        Names the hazards that the variables do not allow, and says when the data cover the base years only in part."""
     th = th or Thresholds()
     if isinstance(data, pd.DataFrame):
         df = data

@@ -7,8 +7,11 @@
 Market-basket and recommender-system tools for discovering and testing compound and cascading weather hazards:
 daily hazards are items, days or short windows are baskets. Every pattern is judged against an explicit reference: a
 year-shuffle null that keeps each hazard's season and persistence, and climatology and persistence forecasts in
-unseen years. This repository holds the package, its tests and the notebooks that reproduce the GMD paper (a *Model
-description paper*).
+unseen years. This repository holds the package, its tests and the notebooks that reproduce every result of the paper
+that describes the method (in review).
+
+**Developed by [Quang-Van Doan](https://atmospheric-informatics.github.io/)**, [Atmospheric Informatics Laboratory](https://atmospheric-informatics.github.io/),
+[Center for Computational Sciences (CCS)](https://www.ccs.tsukuba.ac.jp/eng/), University of Tsukuba, Japan.
 
 ![HazardBasket at a glance](assets/hazardbasket_poster.png)
 
@@ -76,6 +79,7 @@ not part of the package; they are in `tools/`.
 hazardbasket/ (this repository)
   hazardbasket/      the package (v1.0.0)
   tests/             unit tests (pytest) and end_to_end_tsukuba.ipynb, the whole workflow on one station (data in tests/sample/)
+  CHANGELOG.md       what changed in each version
   docs/              make_docs.py: builds the documentation website (overview, manual, API reference)
   assets/            the figure of this README, a fixed image (make_poster.py)
   .github/workflows/ tests.yml: pytest on every push; docs.yml: the documentation website (badges above)
@@ -98,6 +102,7 @@ python tools/io_era5land.py t3h 1981 2020                # -> tmax3h, tmin3h, tm
 # JMA daily table of Tateno (Tsukuba, 47646), https://www.data.jma.go.jp/stats/etrn/ (JMA terms of use, with attribution)
 mkdir -p data/jma_kansho
 python tools/io_jma.py 40:47646 1981 2020 --out data/jma_kansho/47646.csv
+python tools/io_jma.py stations                          # -> data/jma_kansho/stations.csv (station coordinates)
 ```
 
 The notebooks of `paper/` read the ERA5-Land files with xarray, as any NetCDF data (`paper/2_grid.ipynb`), and the JMA
@@ -105,13 +110,19 @@ table with `tools/readers.py`.
 
 ## How to cite
 
-If you use HazardBasket, please cite the paper and the software version you used:
+If you use HazardBasket, please cite the software version you used:
 
-- Doan, Q.-V.: HazardBasket v1.0: discovering and testing compound and cascading weather hazards with market-basket
-  and recommender-system methods, submitted to *Geoscientific Model Development* (DOI to be added).
-- Doan, Q.-V.: HazardBasket v1.0.0, Zenodo (DOI to be added), https://github.com/AtmosSciTools/HazardBasket.
+- Doan, Q.-V.: HazardBasket v1.0.0: discovering and testing compound and cascading weather hazards with market-basket
+  and recommender-system methods, Zenodo (DOI to be added), https://github.com/AtmosSciTools/HazardBasket.
 
-`CITATION.cff` holds the same information (GitHub: *Cite this repository*).
+A paper that describes the method is in review; its reference will be added here. `CITATION.cff` holds the same
+information (GitHub: *Cite this repository*).
+
+## Author
+
+**Quang-Van Doan**, [Atmospheric Informatics Laboratory](https://atmospheric-informatics.github.io/), [Center for Computational Sciences
+(CCS)](https://www.ccs.tsukuba.ac.jp/eng/), University of Tsukuba, Japan. The laboratory explores atmospheric science with AI, data mining and
+numerical modelling; its other tools are at [github.com/AtmosSciTools](https://github.com/AtmosSciTools).
 
 ## Questions and bug reports
 

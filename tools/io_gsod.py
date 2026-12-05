@@ -9,7 +9,6 @@ Usage: python tools/io_gsod.py 1991 2024   -> data/cities/<city>_daily.csv (+ st
 """
 from __future__ import annotations
 
-import io
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -71,7 +70,7 @@ def fetch_all(y0: int, y1: int, out_dir: str | Path = "data/cities") -> pd.DataF
         c = df[["pr", "tmax", "tmin", "rh"]].notna().mean()
         rows.append(dict(city=city, gsod_id=sid, name=name, **{f"complete_{k}": round(v, 3) for k, v in c.items()},
                          **{f"complete_test_{k}": round(v, 3) for k, v in
-                            df.loc[f"2016":, ["pr", "tmax", "tmin"]].notna().mean().items()}))
+                            df.loc["2016":, ["pr", "tmax", "tmin"]].notna().mean().items()}))
         print(rows[-1], flush=True)
     S = pd.DataFrame(rows); S.to_csv(out / "stations_used.csv", index=False)
     return S

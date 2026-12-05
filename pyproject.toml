@@ -8,6 +8,7 @@ version = "1.0.0"
 description = "Market-basket and recommender-system tools for discovering and testing compound and cascading weather hazards"
 readme = "README.md"
 license = {text = "MIT"}
+authors = [{name = "Quang-Van Doan"}]
 requires-python = ">=3.10"
 dependencies = ["numpy", "pandas", "scipy", "scikit-learn", "matplotlib"]
 
@@ -18,3 +19,17 @@ paper = ["xarray", "netCDF4", "jupyter", "nbconvert", "ipykernel", "lxml", "requ
 
 [tool.setuptools]
 packages = ["hazardbasket"]
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["*.ipynb"]          # the notebooks are checked by running them (pytest, paper/run_all.sh)
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B"]    # pycodestyle, pyflakes, import order, common bug patterns
+ignore = ["E701", "E702", "E731", "E741", "B905"]   # several statements on a line, lambdas, short names, zip()
+
+[tool.ruff.lint.per-file-ignores]
+"paper/common.py" = ["F401", "F811"]                 # imports gathered here for the notebooks (from common import *)
+"{assets,docs,paper}/**" = ["E501"]                  # figure and page scripts: long plotting lines
+"figstyle.py" = ["E501"]
+"hazardbasket/__init__.py" = ["I001", "E501"]       # the public names, in the order of the workflow

@@ -1,4 +1,4 @@
-# Reproducing the GMD paper
+# Reproducing the paper
 
 These notebooks produce every number, table and figure of the paper "HazardBasket v1.0" and its appendices, and
 nothing else. Each notebook is a sequence of blocks; a block computes one step and writes its results to `results/`
@@ -20,7 +20,38 @@ Run from this folder, in this order (`./run_all.sh` does it):
 
 `common.py` holds the study design (years, thresholds, surrogates, horizon), the reading and writing of `results/`,
 the functions that run the package on many grid cells at once, and the map style. `fig01/` draws Fig. 1. Inputs are
-read from `../data/` (not distributed; see the top-level README for the downloads).
+read from `../data/` (not distributed; see *Input data* below).
+
+## Input data: download and preparation
+
+The inputs go to `data/` at the repository root (`../data/` from here); none is distributed with the repository.
+
+**1. Download** (from the repository root; the scripts are in `tools/`, outside the package):
+
+| File in `data/` | Content | Command |
+|---|---|---|
+| `era5land/era5land_japan_pr_1981-2020.nc` | ERA5-Land daily precipitation (mm), the 00 UTC accumulation assigned to the previous UTC day (09–09 JST) | `python tools/io_era5land.py 1981 2020 pr ssrd` |
+| `era5land/era5land_japan_{tmax3h,tmin3h,tmean3h,d2m3h}_1981-2020.nc` | daily maximum, minimum and mean 2 m temperature and mean dew point (°C) of the eight 3-hourly values of each JST day | `python tools/io_era5land.py t3h 1981 2020` |
+| `jma_kansho/47646.csv` | JMA daily table of Tateno (Tsukuba) | `python tools/io_jma.py 40:47646 1981 2020 --out data/jma_kansho/47646.csv` |
+| `jma_kansho/stations.csv` | JMA staffed stations with their coordinates | `python tools/io_jma.py stations` |
+
+ERA5-Land (Copernicus Climate Change Service, https://doi.org/10.24381/cds.e2161bac) covers 24–46° N, 127–146° E
+at 0.1°; the download needs a CDS account and `~/.cdsapirc`. The solar radiation (`ssrd`) fetched by the first
+command is not used by the paper. JMA data are from https://www.data.jma.go.jp/stats/etrn/ (JMA terms of use, with
+attribution).
+
+**2. Preparation**, done by the notebooks, so that the files above are the only inputs:
+
+- *ERA5-Land* (`2_grid`, section 01; the Tsukuba cell in `3_tsukuba`): the files are read with xarray. Land cells
+  are the cells with data (the sea is missing in ERA5-Land); `japan_cells` in `common.py` removes the cells of the
+  Asian mainland, north of 45.6° N, and east of 145.35° E and north of 43.55° N; cells with 5 % or more of their
+  days missing in a variable are dropped. Relative humidity is computed with `hb.rel_humidity` (Magnus formula):
+  `rh` from the daily mean temperature and dew point, `rhmin` from the daily maximum temperature and the mean dew
+  point. The Dataset then goes to `hb.build_hazards`, which drops 29 February and builds the hazards with thresholds
+  from 1981–2010.
+- *JMA* (`1_station_checks`): `tools/readers.py` (`load_jma`) drops 29 February and reads the JMA mark '--'
+  (phenomenon absent, e.g. no rain) as 0 for precipitation and sunshine on days when the station reports other
+  variables, in the years in which that variable is observed. The hazards are then built by hand from the formulas of the paper and by the package, and compared.
 
 ## Where each result comes from
 
