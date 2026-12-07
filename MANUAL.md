@@ -117,7 +117,7 @@ With only `pr`, `tmax` and `tmin`, six hazards are made (WARMDAY, WARMNIGHT, COL
 every later step runs on them. The variables must be daily: aggregate hourly data first (e.g.
 `ds.resample(time="1D").max()` for Tmax). Relative humidity from dew point: `hb.rel_humidity(t, td)`.
 
-For the tests against the year-shuffle reference (Sect. 3.4), use **complete calendar years** (1 January to
+For the tests against the year-shuffle reference (Sect. 3.3), use **complete calendar years** (1 January to
 31 December): `year_shuffle` exchanges whole years and stops on a partial one, so cut the data to whole years first,
 e.g. `df.loc["1991":"2020"]`. About 30 years are advisable: the percentiles and the year-shuffle reference both rest
 on the years.
@@ -150,7 +150,7 @@ items = hb.build_hazards(df, th)
 | GUST | maximum gust above | `gust` percentile of the calendar day |
 
 `hb.ORDER` lists every hazard in the order of the output, `hb.GROUP` its family (heat, cold, dry, storm). The paper
-uses the eight hazards of ERA5-Land (Table 3 of the paper). Lower-level functions (`seasonal_threshold`,
+uses the eight hazards of ERA5-Land (Table 2 of the paper). Lower-level functions (`seasonal_threshold`,
 `rolling_sum`) build other hazards.
 
 ### 3.3 Build baskets (`baskets`)
@@ -187,7 +187,7 @@ import numpy as np
 L3 = hb.lift_matrix(X, hb.lagged(X, 1, 3))           # lagged lift: j on any of the next 3 days after i
 months = items.index.month.values
 train_mask = items.index.year.values <= 2010
-OR = hb.odds_ratio_matrix(items.values.astype(float), months, train_mask)   # adjusted odds ratios (Eq. 14)
+OR = hb.odds_ratio_matrix(items.values.astype(float), months, train_mask)   # adjusted odds ratios (Eq. 11)
 ```
 
 Whether i tends to come before j, rather than the two simply occurring close together, is tested on the asymmetry
@@ -218,7 +218,7 @@ The three nested models are the month alone, plus the hazard's own last three da
 days of all hazards (full). The gain of the full model over persistence, in years not used for fitting, is the value
 of the other hazards for anticipation. `block_bootstrap_ci(values, years)` gives its interval by resampling whole
 years. Rankings of the hazards that may newly occur (`BasketRecommender`, `onset_recall_curves`, `onset_baselines`)
-follow Sects. 3.4–3.5 of the paper. Rules learned from the daily sequence (ARM-lag, Eq. 12) are
+follow Sects. 3.4–3.5 of the paper. Rules learned from the daily sequence (ARM-lag, Eq. 9) are
 `conf = hb.arm_lag_rules(X, train_days, horizon=4)`, where `train_days` are training days whose next four days are
 also training days; pass `hb.arm_lag_scorer(X, conf)` to `onset_recall_curves` as `scorers={"arm_lag": ...}`.
 
@@ -230,9 +230,9 @@ rec = hb.BasketRecommender().fit(B5[names].values[B5.year.values <= 2010])
 surprise = [rec.surprise(b) for b in B5[names].values]   # NaN for baskets with fewer than three hazards
 ```
 
-The surprise of a basket (Eq. 7) is high when its hazards rarely occur together in the training years. A basket is
+The surprise of a basket (Eq. 12) is high when its hazards rarely occur together in the training years. A basket is
 called unusual when its surprise exceeds the 90th percentile of the training scores of all baskets with at least
-three hazards (Sect. 3.2 of the paper):
+three hazards (Sect. 3.4.3 of the paper):
 
 ```python
 s = np.array(surprise); is_train = (B5.year.values <= 2010)
@@ -240,7 +240,7 @@ unusual = (s > np.nanpercentile(s[is_train], 90)) & ~is_train      # unusual bas
 ```
 
 Comparing the scores with those of baskets built from year-shuffled hazards shows that the score reflects how the
-hazards are linked, not only how often each occurs (Sect. 6.5 of the paper).
+hazards are linked, not only how often each occurs (Sect. 6.3.3 and Appendix C6 of the paper).
 
 ## 4 User choices and their defaults
 
@@ -258,7 +258,7 @@ hazards are linked, not only how often each occurs (Sect. 6.5 of the paper).
 | Horizon of the rankings | `onset_recall_curves(horizon=…)` | 4 days | |
 | Year-block resamples | `block_bootstrap_ci(nboot=…)` | 1000 (500 for AUC, 200 for odds ratios) | |
 
-Appendix C6 of the paper shows how the results at one cell change with these choices.
+Appendix C7 of the paper shows how the results at one cell change with these choices.
 
 ## 5 Using your own data
 

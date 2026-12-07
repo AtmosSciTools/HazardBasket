@@ -13,13 +13,13 @@ that describes the method (in review).
 **Developed by [Quang-Van Doan](https://atmospheric-informatics.github.io/)**, [Atmospheric Informatics Laboratory](https://atmospheric-informatics.github.io/),
 [Center for Computational Sciences (CCS)](https://www.ccs.tsukuba.ac.jp/eng/), University of Tsukuba, Japan.
 
-![HazardBasket at a glance](assets/hazardbasket_poster.png)
+![HazardBasket at a glance](assets/hazardbasket_overview.png)
 
-*One weather station (Tsukuba, Japan, 1991–2020), from [`tests/end_to_end_tsukuba.ipynb`](tests/end_to_end_tsukuba.ipynb).
-Centre: hazard pairs that strike on the same day (compound) or follow one another within three days (lagged association)
-more often than years shuffled at random allow; a lagged association is a statistical link, not a proof that one hazard
-causes the other. Below, in the order of the workflow: the hazards and baskets, lift and its
-test, unusual combinations in years the method has not seen, and the anticipation of the next hazards.*
+*The idea in one picture (Fig. 1 of the paper; illustrative sequences, not data). Two climates in which each hazard
+occurs on the same number of days, but the hazards are related differently: together on the same day in A, one after
+the other in B. HazardBasket finds such relationships (lift, lagged lift), tests them against a year-shuffled reference
+that keeps each year's structure but breaks the alignment between hazards, and asks what they add: forecast skill
+beyond a benchmark that uses each hazard alone, and how expected or unexpected a combination is.*
 
 ## Try it
 
@@ -82,11 +82,11 @@ hazardbasket/ (this repository)
   tests/             unit tests (pytest) and end_to_end_tsukuba.ipynb, the whole workflow on one station (data in tests/sample/)
   CHANGELOG.md       what changed in each version
   docs/              make_docs.py: builds the documentation website (overview, manual, API reference)
-  assets/            the figure of this README, a fixed image (make_poster.py)
+  assets/            the figure of this README (a copy of paper/figures/Fig01.png)
   .github/workflows/ tests.yml: pytest on every push; docs.yml: the documentation website (badges above)
   tools/             downloaders and readers of the paper's inputs (ERA5-Land, JMA); not part of the package
   paper/             the notebooks that reproduce the paper (paper/README.md: order, run times, what makes what)
-    results/         their results          figures/   the figures of the paper (Fig01.png ... FigC08.png)
+    results/         their results          figures/   the figures of the paper (Fig01.png ... FigC11.png)
   data/              the paper's inputs (not distributed; see Data of the paper)
 ```
 
