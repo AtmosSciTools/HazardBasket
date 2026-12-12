@@ -12,7 +12,7 @@ Run from this folder, in this order (`./run_all.sh` does it):
 | # | Notebook | What it computes | Run time (Apple M1, 8 cores) |
 |---|---|---|---|
 | 1 | `1_station_checks.ipynb` | every formula by hand at the JMA station Tateno, against the package (Sect. 4); the reference for the grid code | ~2 min |
-| 2 | `2_grid.ipynb` | the hazards at the 3769 land cells of Japan and every statistic of the paper at every cell (Sects. 5, 6.2–6.4, Appendices B, C) | ~1.5 h, plus ~3 h for the odds-ratio intervals unless `results/grid/cache/08_or/` is present |
+| 2 | `2_grid.ipynb` | the hazards at the 3769 land cells of Japan and every statistic of the paper at every cell (Sects. 5, 6.2–6.3, Appendices B, C) | ~1.5 h, plus ~3 h for the odds-ratio intervals unless `results/grid/cache/08_or/` is present |
 | 3 | `3_tsukuba.ipynb` | the worked example, the Tsukuba cell (Sect. 6, Tables 2, C1–C3), and the sensitivity to the user choices (Appendix C7) | ~15 min |
 | 4 | `4_synthetic.ipynb` | the synthetic verification (Sect. 4, Fig. 2; App. A5, Figs. A1, A2) and the run times (Table A3) | ~40 min |
 | 5 | `5_figures.ipynb` | every figure of the paper and its appendices, in paper order, drawn from `results/` only | ~2 min |
