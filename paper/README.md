@@ -4,7 +4,7 @@ These notebooks produce every number, table and figure of the paper "HazardBaske
 nothing else. Each notebook is a sequence of blocks; a block computes one step and writes its results to `results/`
 (`results/station/`, `results/grid/`, `results/tsukuba/`, `results/synthetic/`). Every figure of the paper is
 drawn in one notebook, `5_figures.ipynb`, from the files in `results/` only; `figures/` holds exactly these figures,
-under their numbers in the paper: Fig01.png ... Fig09.png, FigA01.png, FigA02.png and FigC01.png ... FigC11.png. The computing notebooks
+under their numbers in the paper: Fig01.png ... Fig09.png, FigA01.png, FigA02.png and FigC01.png ... FigC12.png. The computing notebooks
 (1–4) draw no figure of the paper.
 
 Run from this folder, in this order (`./run_all.sh` does it):
@@ -65,7 +65,7 @@ attribution).
 | Fig. 4, Sect. 6.2 at Tsukuba; Figs. C3, C4, Tables C1, C2 | 3, sections 03, 04, 06, 09 | Figs. 4, C3, C4 |
 | Fig. 5, Fig. C5 | 2, sections 02, 03, 05, 10 | Figs. 5, C5 |
 | Fig. 6, Figs. C6, C7 | 2, sections 08, 09, 15 | Figs. 6, C6, C7 |
-| Fig. 7, Figs. C2, C11, Table B1 | 2, sections 03, 08, 16 | Figs. 7, C2, C11 |
+| Fig. 7, Figs. C2, C11, C12, Table B1 | 2, sections 03, 08, 16 | Figs. 7, C2, C11, C12 |
 | Fig. 8, Sect. 6.3.2 at Tsukuba | 3, sections 05, 06, 07 | Fig. 8 |
 | Fig. 9, Sect. 6.3.3 | 2, sections 09, 11 | Fig. 9 |
 | Sect. 6.1, hazard frequencies across Japan | 2, section 01 | – |

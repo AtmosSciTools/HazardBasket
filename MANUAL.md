@@ -117,7 +117,7 @@ With only `pr`, `tmax` and `tmin`, six hazards are made (WARMDAY, WARMNIGHT, COL
 every later step runs on them. The variables must be daily: aggregate hourly data first (e.g.
 `ds.resample(time="1D").max()` for Tmax). Relative humidity from dew point: `hb.rel_humidity(t, td)`.
 
-For the tests against the year-shuffle reference (Sect. 3.3), use **complete calendar years** (1 January to
+For the tests against the year-shuffle reference (Sect. 3.2 of the paper), use **complete calendar years** (1 January to
 31 December): `year_shuffle` exchanges whole years and stops on a partial one, so cut the data to whole years first,
 e.g. `df.loc["1991":"2020"]`. About 30 years are advisable: the percentiles and the year-shuffle reference both rest
 on the years.
@@ -200,7 +200,7 @@ obs, p = hb.permutation_pvalues(lambda Z: np.abs(lag(Z) - lag(Z).T), X, years, n
 ```
 
 `OR[i, j]` is the multiplicative change in the odds of hazard j tomorrow when hazard i occurs today, with the month and
-the other hazards of the day held fixed. Intervals come from refitting on year-block resamples (Sect. 3.4 of the
+the other hazards of the day held fixed. Intervals come from refitting on year-block resamples (Sect. 3.3 of the
 paper; `paper/` shows how).
 
 ### 3.6 Does knowing the other hazards help? (`anticipation`, `evaluate`)
@@ -232,7 +232,7 @@ surprise = [rec.surprise(b) for b in B5[names].values]   # NaN for baskets with 
 
 The surprise of a basket (Eq. 12) is high when its hazards rarely occur together in the training years. A basket is
 called unusual when its surprise exceeds the 90th percentile of the training scores of all baskets with at least
-three hazards (Sect. 3.4.3 of the paper):
+three hazards (Sect. 3.3 of the paper):
 
 ```python
 s = np.array(surprise); is_train = (B5.year.values <= 2010)

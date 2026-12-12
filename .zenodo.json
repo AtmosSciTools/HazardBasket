@@ -1,0 +1,30 @@
+{
+  "title": "HazardBasket: a framework for relational climate diagnostics",
+  "upload_type": "software",
+  "version": "1.0.0",
+  "description": "HazardBasket is a Python package for relational climate diagnostics: it describes climate through the relationships among weather hazards. It discovers hazard combinations with association-rule mining, tests their credibility against a year-shuffled reference that keeps the seasonality and persistence of each hazard, and evaluates the information they add with adjusted odds ratios, hazard rankings, next-day logistic models and a conditional surprise score for unusual combinations. It works for weather stations and gridded data. The paper/ folder contains the notebooks that reproduce every number, figure and table of the accompanying paper.",
+  "creators": [
+    {
+      "name": "Doan, Quang-Van",
+      "affiliation": "Center for Computational Sciences, University of Tsukuba"
+    }
+  ],
+  "license": "MIT",
+  "access_right": "open",
+  "keywords": [
+    "relational climate diagnostics",
+    "compound hazards",
+    "temporal associations",
+    "weather extremes",
+    "association rules",
+    "recommender systems",
+    "Python"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/AtmosSciTools/HazardBasket",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ]
+}
