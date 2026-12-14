@@ -3,9 +3,10 @@
 All notable changes to HazardBasket. Versions follow [semantic versioning](https://semver.org/): a change of the
 first number breaks code written for the previous version.
 
-## 1.0.0 (unreleased)
+## 1.0.0
 
-The version described in the paper on the method (in review).
+The version described in the accompanying paper (HazardBasket (v1.0): a framework for relational climate
+diagnostics).
 
 ### The package
 

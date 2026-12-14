@@ -97,7 +97,8 @@ input of the paper is redistributed; both are downloaded into `data/` (from the 
 
 ```bash
 # ERA5-Land over Japan, 1981-2020 (Copernicus Climate Change Service, https://doi.org/10.24381/cds.e2161bac);
-# needs a CDS account and ~/.cdsapirc
+# needs a CDS account, ~/.cdsapirc, the cdsapi package (pip install cdsapi) and the ERA5-Land licence accepted once
+# on the dataset page of the Climate Data Store (tab "Download", "Terms of use")
 python tools/io_era5land.py 1981 2020 pr ssrd            # -> data/era5land/era5land_japan_{pr,ssrd}_1981-2020.nc
 python tools/io_era5land.py t3h 1981 2020                # -> tmax3h, tmin3h, tmean3h, d2m3h
 # JMA daily table of Tateno (Tsukuba, 47646), https://www.data.jma.go.jp/stats/etrn/ (JMA terms of use, with attribution)

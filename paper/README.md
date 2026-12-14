@@ -36,7 +36,9 @@ The inputs go to `data/` at the repository root (`../data/` from here); none is 
 | `jma_kansho/stations.csv` | JMA staffed stations with their coordinates | `python tools/io_jma.py stations` |
 
 ERA5-Land (Copernicus Climate Change Service, https://doi.org/10.24381/cds.e2161bac) covers 24–46° N, 127–146° E
-at 0.1°; the download needs a CDS account and `~/.cdsapirc`. The solar radiation (`ssrd`) fetched by the first
+at 0.1°; the download needs a CDS account, `~/.cdsapirc`, the `cdsapi` package (`pip install cdsapi`, or
+`pip install -e ".[paper]"`) and the ERA5-Land licence accepted once on the dataset page of the Climate Data Store
+(tab "Download", "Terms of use"); without it, every request is refused. The solar radiation (`ssrd`) fetched by the first
 command is not used by the paper. JMA data are from https://www.data.jma.go.jp/stats/etrn/ (JMA terms of use, with
 attribution).
 

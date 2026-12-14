@@ -287,13 +287,15 @@ and interannual modes can inflate lift (Sect. 7 of the paper).
 
 ## 6 Reproducing the paper
 
-`paper/` holds six notebooks that produce every number, table and figure of the paper (the sixth lists the numbers);
+`paper/` holds six notebooks that produce every number, table and figure of the paper (the sixth lists the numbers),
+and `verify_oracles.ipynb`, which checks their results against independent computations;
 `paper/README.md` gives the order, the run times (about 2 h on eight cores, plus about 3 h for the odds-ratio
 intervals) and which notebook makes which result. Results are written to `paper/results/` and figures to
 `paper/figures/`. Each notebook stops if a value differs from an independent calculation.
 
 The paper's inputs, ERA5-Land over Japan and JMA station tables, are downloaded and read by scripts in `tools/`,
-outside the package (commands: top-level README, *Data of the paper*); other data are read with pandas or xarray
+outside the package. The commands, the CDS account, the `cdsapi` package and the one-time acceptance of the ERA5-Land
+licence are given in the top-level README (*Data of the paper*) and in `paper/README.md` (*Input data*); other data are read with pandas or xarray
 (Sect. 3.1).
 
 | Script | Functions | Purpose |

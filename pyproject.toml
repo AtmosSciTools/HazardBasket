@@ -15,7 +15,7 @@ dependencies = ["numpy", "pandas", "scipy", "scikit-learn", "matplotlib"]
 [project.optional-dependencies]
 test = ["pytest", "xarray"]
 grid = ["xarray", "netCDF4"]
-paper = ["xarray", "netCDF4", "jupyter", "nbconvert", "ipykernel", "lxml", "requests", "pyarrow"]   # also tools/
+paper = ["xarray", "netCDF4", "jupyter", "nbconvert", "ipykernel", "lxml", "requests", "pyarrow", "cdsapi"]   # also tools/
 
 [tool.setuptools]
 packages = ["hazardbasket"]
