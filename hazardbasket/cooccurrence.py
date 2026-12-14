@@ -260,9 +260,14 @@ def embedding_mds(cos: np.ndarray, seed: int = 3) -> np.ndarray:
     -------
     ndarray, shape (hazard, 2)
         Coordinates; hazards that occur together are close."""
+    import inspect
     from sklearn.manifold import MDS
     D = 1 - cos.copy(); np.fill_diagonal(D, 0); D = np.clip(D, 0, None)
-    return MDS(n_components=2, dissimilarity="precomputed", random_state=seed, n_init=8).fit_transform(D)
+    if "metric_mds" in inspect.signature(MDS.__init__).parameters:      # scikit-learn >= 1.8: metric="precomputed"
+        mds = MDS(n_components=2, metric="precomputed", init="random", random_state=seed, n_init=8)
+    else:                                                                 # older versions: dissimilarity="precomputed"
+        mds = MDS(n_components=2, dissimilarity="precomputed", random_state=seed, n_init=8)
+    return mds.fit_transform(D)
 
 
 def cosine_by_period(B: np.ndarray, mask_a: np.ndarray, mask_b: np.ndarray, min_items: int = 2):
