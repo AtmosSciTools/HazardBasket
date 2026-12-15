@@ -95,8 +95,8 @@ hazardbasket/ (this repository)
 Needed only to reproduce the paper; your own data are read with pandas or xarray (*Install and quick use*).
 
 **Intermediate results.** The results written by the notebooks of `paper/` (hazards per cell and day, statistics,
-model outputs; about 150 MB) are archived on Zenodo as a separate record: *link to be added here once it is
-published*. Unzipped into `paper/`, they let `5_figures.ipynb` and `6_paper_numbers.ipynb` reproduce every figure and
+model outputs; about 150 MB) are available as the zip file `HazardBasket-1.0.0-paper-results.zip` of the release
+[v1.0.0](https://github.com/AtmosSciTools/HazardBasket/releases/tag/v1.0.0). Unzipped into `paper/`, they let `5_figures.ipynb` and `6_paper_numbers.ipynb` reproduce every figure and
 number of the paper without downloading any data.
 
 **Input data.** Neither input of the paper is redistributed; both are downloaded into `data/` (from the repository
