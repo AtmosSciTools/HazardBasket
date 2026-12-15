@@ -7,6 +7,11 @@ drawn in one notebook, `5_figures.ipynb`, from the files in `results/` only; `fi
 under their numbers in the paper: Fig01.png ... Fig09.png, FigA01.png, FigA02.png and FigC01.png ... FigC12.png. The computing notebooks
 (1–4) draw no figure of the paper.
 
+The folder `results/` is not part of the repository or of its Zenodo archive: the results written by the notebooks
+are archived separately on Zenodo, and the link is in the section *Data of the paper* of the README on GitHub
+(https://github.com/AtmosSciTools/HazardBasket#data-of-the-paper). Unzipped into this folder, they let
+`5_figures.ipynb` and `6_paper_numbers.ipynb` run without downloading ERA5-Land and without rerunning notebooks 1–4.
+
 Run from this folder, in this order (`./run_all.sh` does it):
 
 | # | Notebook | What it computes | Run time (Apple M1, 8 cores) |

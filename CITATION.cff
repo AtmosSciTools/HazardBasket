@@ -2,6 +2,11 @@ cff-version: 1.2.0
 message: "If you use HazardBasket, please cite it as below."
 title: "HazardBasket: a framework for relational climate diagnostics"
 version: 1.0.0
+doi: 10.5281/zenodo.25218914
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25218914
+    description: "Zenodo archive of version 1.0.0"
 license: MIT
 type: software
 authors:

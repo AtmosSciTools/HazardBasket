@@ -92,8 +92,15 @@ hazardbasket/ (this repository)
 
 ## Data of the paper
 
-Needed only to reproduce the paper; your own data are read with pandas or xarray (*Install and quick use*). Neither
-input of the paper is redistributed; both are downloaded into `data/` (from the repository root):
+Needed only to reproduce the paper; your own data are read with pandas or xarray (*Install and quick use*).
+
+**Intermediate results.** The results written by the notebooks of `paper/` (hazards per cell and day, statistics,
+model outputs; about 150 MB) are archived on Zenodo as a separate record: *link to be added here once it is
+published*. Unzipped into `paper/`, they let `5_figures.ipynb` and `6_paper_numbers.ipynb` reproduce every figure and
+number of the paper without downloading any data.
+
+**Input data.** Neither input of the paper is redistributed; both are downloaded into `data/` (from the repository
+root):
 
 ```bash
 # ERA5-Land over Japan, 1981-2020 (Copernicus Climate Change Service, https://doi.org/10.24381/cds.e2161bac);
@@ -114,8 +121,8 @@ table with `tools/readers.py`.
 
 If you use HazardBasket, please cite the software version you used:
 
-- Doan, Q.-V.: HazardBasket v1.0.0: discovering and testing compound weather hazards and their temporal associations
-  with market-basket and recommender-system methods, Zenodo (DOI to be added), https://github.com/AtmosSciTools/HazardBasket.
+- Doan, Q.-V.: HazardBasket: a framework for relational climate diagnostics (v1.0.0), Zenodo [code],
+  https://doi.org/10.5281/zenodo.25218914, 2026.
 
 A paper that describes the method is in review; its reference will be added here. `CITATION.cff` holds the same
 information (GitHub: *Cite this repository*).
